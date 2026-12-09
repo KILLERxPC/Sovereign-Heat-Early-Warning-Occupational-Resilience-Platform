@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${SCRIPT_DIR}/venv_libs:${SCRIPT_DIR}:${PYTHONPATH}"
+export MPLCONFIGDIR="/tmp/matplotlib"
+export TRITON_CACHE_DIR="/tmp/triton"
+exec python3 "$@"
+

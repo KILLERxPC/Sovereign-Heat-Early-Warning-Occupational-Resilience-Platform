@@ -1,0 +1,51 @@
+# Virtual environment and local vendor libs
+venv_libs/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Data landing (bronze lakehouse & cache)
+/data/*
+!/data/timemachine/
+!/data/timemachine/**
+!/data/gold/
+!/data/gold/**
+!/data/sentinel_telemetry/
+!/data/sentinel_telemetry/**
+!/data/bias_correction/
+!/data/bias_correction/**
+!/data/silver/
+!/data/silver/**
+!munzir/ingestion/data/
+*.parquet
+!/data/gold/**/*.parquet
+!/data/silver/observations/**/2025-08-*.parquet
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary and UI scratch experiments
+login-screen/
+munzir-ui-ux-sample/
+*.pdf
+!Technical Documentation.pdf
+*.pptx
+.~lock*
+ppt_assets/
+.DS_Store
+*.log
+app_fqdn.txt
+
