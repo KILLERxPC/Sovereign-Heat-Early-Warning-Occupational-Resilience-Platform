@@ -1,9 +1,9 @@
-# Munzir (منذر) — Commercial Strategy & Pricing Model
+# ThermoSentinel — Commercial Strategy & Pricing Model
 
 > **Document Type:** Commercialization Blueprint & Unit Economics Model  
 > **Target Market:** GCC & MENA Occupational Safety & Public Health Surveillance  
 > **Market Size:** 6.5M+ outdoor industrial workers in the GCC; $2.4B annual regional productivity exposure to extreme heat and respiratory illness  
-> **Reference Plan:** Munzir Implementation Plan — Phase 9 (Commercial Viability & Path to Pilot)
+> **Reference Plan:** ThermoSentinel Implementation Plan — Phase 9 (Commercial Viability & Path to Pilot)
 
 ---
 
@@ -14,7 +14,7 @@ Extreme heat and environmental surges impose severe, unhedged operational costs 
 - **Healthcare Hospitalization Burden:** Inpatient DRG cost for severe heat stroke (ICU + mechanical cooling) averages AED 18,500 per episode (DHA Hospital Tariff).
 - **Regulatory Penalties:** MOHRE Midday Work Ban violations incur fines of up to AED 50,000 per site, plus mandatory work stoppage.
 
-Munzir transforms retrospective incident tracking into **predictive operational resilience**:
+ThermoSentinel transforms retrospective incident tracking into **predictive operational resilience**:
 - Validated **3.4 days of actionable lead time**.
 - **AED 1,861,996 net economic benefit** per season for a standard 50,000-worker industrial cohort.
 - **Benefit-to-Cost Ratio (BCR) of 758:1**, delivering complete payback within the first 14 days of summer operation.
@@ -23,11 +23,11 @@ Munzir transforms retrospective incident tracking into **predictive operational 
 
 ## 2. Dual-Track Revenue Model
 
-Munzir operates a synergistic B2G (Business-to-Government) and B2B (Business-to-Enterprise) dual-track subscription model:
+ThermoSentinel operates a synergistic B2G (Business-to-Government) and B2B (Business-to-Enterprise) dual-track subscription model:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                      MUNZIR CORE SURVEILLANCE ENGINE                  │
+│                      THERMOSENTINEL CORE SURVEILLANCE ENGINE                  │
 └───────────────────┬────────────────────────────────┬───────────────────┘
                     │                                │
                     ▼                                ▼
@@ -59,7 +59,7 @@ Monthly per-site or per-worker subscription for contractors, logistics hubs, mar
 
 ## 3. Unit Economics & Scalability Margins
 
-Thanks to Munzir's modern lakehouse architecture and serverless inference tier, infrastructure costs scale logarithmically rather than linearly with user volume:
+Thanks to ThermoSentinel's modern lakehouse architecture and serverless inference tier, infrastructure costs scale logarithmically rather than linearly with user volume:
 
 ### 3.1 Monthly Cost of Goods Sold (COGS) at Scale (50 Sites, 50,000 Workers)
 

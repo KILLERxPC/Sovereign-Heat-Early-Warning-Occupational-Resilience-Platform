@@ -9,7 +9,7 @@
 ## 1. Motivation
 - **Purpose:** Monitor daily counts of syndromic emergency department and ambulatory health facility presentations (respiratory, gastrointestinal, systemic febrile, acute heat distress) to detect community outbreaks before laboratory confirmation.
 - **Data Provenance:** Calibrated using authentic public surveillance baselines from the CDC National Syndromic Surveillance Program (NSSP) and WHO Open Health data, mapped into the DHA/MoHAP canonical pre-aggregated district reporting schema.
-- **Funded by:** Munzir public health surveillance initiative.
+- **Funded by:** ThermoSentinel public health surveillance initiative.
 
 ---
 

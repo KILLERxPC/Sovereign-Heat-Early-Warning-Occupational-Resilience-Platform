@@ -7,13 +7,13 @@ Tests statutory codex integrity, real Lakehouse context aggregation, fenced zero
 import pytest
 from fastapi.testclient import TestClient
 
-from munzir.api.app import app
-from munzir.copilot.chat_agent import SovereignCopilotAgent
-from munzir.copilot.context_builder import LiveSiteSurveillanceContext, LiveSurveillanceContextBuilder
-from munzir.copilot.dossier_generator import ExecutiveActionDossier, ExecutiveDossierGenerator
-from munzir.copilot.fenced_rag_validator import FencedRAGValidator
-from munzir.copilot.rag_retriever import CopilotIntent, SovereignRAGRetriever
-from munzir.copilot.statutory_codex import StatutoryArticle, StatutoryCodex
+from thermosentinel.api.app import app
+from thermosentinel.copilot.chat_agent import SovereignCopilotAgent
+from thermosentinel.copilot.context_builder import LiveSiteSurveillanceContext, LiveSurveillanceContextBuilder
+from thermosentinel.copilot.dossier_generator import ExecutiveActionDossier, ExecutiveDossierGenerator
+from thermosentinel.copilot.fenced_rag_validator import FencedRAGValidator
+from thermosentinel.copilot.rag_retriever import CopilotIntent, SovereignRAGRetriever
+from thermosentinel.copilot.statutory_codex import StatutoryArticle, StatutoryCodex
 
 
 class TestStatutoryCodex:
@@ -213,7 +213,7 @@ class TestExecutiveDossierGenerator:
 
         # Markdown Report
         assert len(dossier.markdown_report) > 1000
-        assert "# MUNZIR (منذر) — EXECUTIVE ACTION DOSSIER" in dossier.markdown_report
+        assert "# THERMOSENTINEL — EXECUTIVE ACTION DOSSIER" in dossier.markdown_report
 
 
 class TestSovereignCopilotAgent:
@@ -262,7 +262,7 @@ class TestSovereignCopilotAgent:
         agent = SovereignCopilotAgent(region_key="uae")
         res_who = agent.chat("who are you", site_id="SITE-JA-01")
         assert res_who.intent == "conversational"
-        assert any(term in res_who.response_text.lower() for term in ["munzir", "ai", "assistant", "help", "support"])
+        assert any(term in res_who.response_text.lower() for term in ["thermosentinel", "ai", "assistant", "help", "support"])
         assert res_who.passed_fenced_gate is True
 
         res_thanks = agent.chat("thank you so much", site_id="SITE-JA-01")
@@ -284,7 +284,7 @@ class TestSovereignCopilotAgent:
         res_yo = agent.chat("yo dude", site_id="SITE-JA-01")
         assert res_yo.intent == "conversational"
         assert len(res_yo.response_text) > 5
-        assert "Munzir Surveillance Briefing" not in res_yo.response_text
+        assert "ThermoSentinel Situational Briefing" not in res_yo.response_text
         assert res_yo.citations == []
         assert res_yo.passed_fenced_gate is True
 
@@ -292,7 +292,7 @@ class TestSovereignCopilotAgent:
         res_hal = agent.chat("are you halllucinating ?", site_id="SITE-JA-01")
         assert res_hal.intent == "conversational"
         assert len(res_hal.response_text) > 10
-        assert "Munzir Surveillance Briefing" not in res_hal.response_text
+        assert "ThermoSentinel Situational Briefing" not in res_hal.response_text
         assert res_hal.citations == []
         assert res_hal.passed_fenced_gate is True
 
@@ -300,7 +300,7 @@ class TestSovereignCopilotAgent:
         res_joke = agent.chat("tell me a joke", site_id="SITE-JA-01")
         assert res_joke.intent == "conversational"
         assert len(res_joke.response_text) > 10
-        assert "Munzir Surveillance Briefing" not in res_joke.response_text
+        assert "ThermoSentinel Situational Briefing" not in res_joke.response_text
         # Enforce zero emojis in responses
         assert not any(ord(ch) > 0x1F000 for ch in res_joke.response_text)
         assert res_joke.passed_fenced_gate is True
@@ -317,12 +317,12 @@ class TestSovereignCopilotAgent:
         # 'what is your main work' explains agent's core responsibilities
         res_work = agent.chat("what is your main work", site_id="SITE-JA-01")
         assert res_work.intent == "conversational"
-        assert any(t in res_work.response_text.lower() for t in ["munzir", "health", "decision support", "public", "data", "guidance", "assist", "ai"])
+        assert any(t in res_work.response_text.lower() for t in ["thermosentinel", "health", "decision support", "public", "data", "guidance", "assist", "ai"])
         assert res_work.passed_fenced_gate is True
 
         res_do = agent.chat("what do you do", site_id="SITE-JA-01")
         assert res_do.intent == "conversational"
-        assert any(t in res_do.response_text.lower() for t in ["munzir", "health", "decision support", "assist", "help", "ai"])
+        assert any(t in res_do.response_text.lower() for t in ["thermosentinel", "health", "decision support", "assist", "help", "ai"])
 
     def test_agent_chat_shap_attribution_normalized(self):
         agent = SovereignCopilotAgent(region_key="uae")

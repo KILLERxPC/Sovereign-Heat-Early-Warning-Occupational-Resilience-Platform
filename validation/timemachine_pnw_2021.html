@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Munzir Time Machine Replay — Pacific Northwest Historic Heat Dome (June 2021)</title>
+  <title>ThermoSentinel Time Machine Replay — Pacific Northwest Historic Heat Dome (June 2021)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -85,14 +85,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>[Replay] Munzir Time Machine Replay — Operational Validation</h1>
+      <h1>ThermoSentinel Time Machine Replay — Operational Validation</h1>
       <div class="subtitle">
         Strict As-Of-Date Historical Evaluation: <b>Pacific Northwest Historic Heat Dome (June 2021)</b> (Pacific Northwest (Seattle / HHS Region 10))
       </div>
     </header>
 
     <div class="banner-caveat">
-      <b>[Warning] SINGLE CASE STUDY DISCLOSURE:</b> SINGLE CASE STUDY NOTICE: This replay represents a single historical heat event (N=1). Reported timeliness and precision reflect strict as-of-date evaluation under empirical reporting delays. General multi-outbreak performance must be referenced to the multi-injection validation benchmark.
+      <b>SINGLE CASE STUDY DISCLOSURE:</b> SINGLE CASE STUDY NOTICE: This replay represents a single historical heat event (N=1). Reported timeliness and precision reflect strict as-of-date evaluation under empirical reporting delays. General multi-outbreak performance must be referenced to the multi-injection validation benchmark.
     </div>
 
     <!-- KPI Grid -->
@@ -131,7 +131,7 @@
 
     <!-- Timeline Table -->
     <div class="section-card">
-      <h2>[Timeline] As-Of-Date Daily Surveillance Timeline</h2>
+      <h2>As-Of-Date Daily Surveillance Timeline</h2>
       <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
         On each simulated date D, algorithms only viewed data published/reported on or before D. Zero hindsight leakage.
       </p>
@@ -144,7 +144,7 @@
             <th>Observed Max Temp / WBGT</th>
             <th>Forward 48h WBGT Forecast</th>
             <th>Calibrated Risk [90% CI]</th>
-            <th>Munzir Alert Tier</th>
+            <th>ThermoSentinel Alert Tier</th>
             <th>Standard Threshold Alert</th>
           </tr>
         </thead>
@@ -239,7 +239,7 @@
             </tr>
             
             <tr>
-              <td><b>2021-06-28</b> <span class='badge badge-peak'> OBSERVED PEAK</span></td>
+              <td><b>2021-06-28</b> <span class='badge badge-peak'>OBSERVED PEAK</span></td>
               <td>1038</td>
               <td>821</td>
               <td>42.4°C / 34.8°C</td>
@@ -332,7 +332,7 @@
 
     <!-- Provenance & Limitations Section -->
     <div class="section-card">
-      <h2> Rigorous Data Provenance & Methodological Limitations</h2>
+      <h2>Rigorous Data Provenance & Methodological Limitations</h2>
       <div class="banner-limitations">
         <b>1. Authentic Weather Source:</b> Open-Meteo Archived Forecast API (<code>historical-forecast-api.open-meteo.com</code>). Uses archived numerical weather prediction model runs (ECMWF IFS / NOAA GFS) produced at that time, rather than post-hoc assimilated reanalysis.<br>
         <b>2. Authentic Clinical Outcome Ground Truth:</b> U.S. Centers for Disease Control and Prevention (CDC) National Syndromic Surveillance Program (NSSP), published in MMWR Vol. 70, No. 29 (Schramm et al., 2021; DOI: <code>10.15585/mmwr.mm7029e1</code>). Represents real emergency department visits across HHS Region 10.<br>

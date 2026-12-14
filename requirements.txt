@@ -1,4 +1,4 @@
-# MUNZIR Core Dependencies
+# ThermoSentinel Core CPU-Only Dependencies (Zero GPU Required)
 numpy>=1.26.0
 pandas>=2.1.0
 pyarrow>=14.0.0
@@ -11,19 +11,14 @@ pydantic>=2.5.0
 fastapi>=0.104.0
 uvicorn>=0.24.0
 pytest>=7.4.0
+httpx>=0.25.0
 python-dateutil>=2.8.2
-# Spatial & Privacy Dependencies (Phase 2)
+
+# Spatial & Privacy Dependencies
 h3>=4.0.0
-opendp>=0.16.0
 shapely>=2.0.0
 
-# Detection & ML Dependencies (Phase 3)
+# Detection & Statistical ML Dependencies (CPU-Native)
 statsmodels>=0.14.0
 lightgbm>=4.0.0
 shap>=0.45.0
-mapie>=1.0.0
-
-# Sovereign AI & Neural LLM Inference (Phase 17)
-torch>=2.0.0
-transformers>=4.40.0
-

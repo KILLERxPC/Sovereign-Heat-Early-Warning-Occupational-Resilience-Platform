@@ -1,5 +1,5 @@
 """
-Unit & Integration Test Suite for Munzir Sentinel WBGT Microclimate Bias Correction.
+Unit & Integration Test Suite for ThermoSentinel Sentinel WBGT Microclimate Bias Correction.
 Tests:
   1. Synthetic known-bias recovery (model recovers injected offset within ±0.05°C)
   2. Time-contiguous cross-validation folds (zero chronological overlap / leakage)
@@ -16,22 +16,22 @@ import pandas as pd
 from datetime import datetime, timedelta
 from fastapi.testclient import TestClient
 
-from munzir.bias_correction.config import (
+from thermosentinel.bias_correction.config import (
     SANITY_BOUNDS,
     HUMIDITY_REGIMES,
     UNSENSORED_SITE_PENALTY_MULTIPLIER,
     load_sources_config,
 )
-from munzir.bias_correction.sanity import SensorSanityFilter
-from munzir.bias_correction.evaluator import BiasEvaluator
-from munzir.bias_correction.model import (
+from thermosentinel.bias_correction.sanity import SensorSanityFilter
+from thermosentinel.bias_correction.evaluator import BiasEvaluator
+from thermosentinel.bias_correction.model import (
     MicroclimateBiasCorrectionModel,
     evaluate_time_blocked_cv,
     evaluate_leave_one_sensor_out,
 )
-from munzir.bias_correction.data_loader import SentinelDataLoader
-from munzir.bias_correction.engine import BiasCorrectionEngine
-from munzir.api.app import app
+from thermosentinel.bias_correction.data_loader import SentinelDataLoader
+from thermosentinel.bias_correction.engine import BiasCorrectionEngine
+from thermosentinel.api.app import app
 
 
 # --- 1. Synthetic Known-Bias Recovery Test ---

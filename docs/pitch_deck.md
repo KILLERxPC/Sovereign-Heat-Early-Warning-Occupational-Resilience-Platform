@@ -1,6 +1,6 @@
-# Munzir (منذر) — Executive 10-Slide Pitch Deck
+# ThermoSentinel — Executive 10-Slide Pitch Deck
 
-> **Presentation Title:** Munzir: Calibrated Early-Warning Platform for Population & Workforce Health Resilience  
+> **Presentation Title:** ThermoSentinel: Calibrated Early-Warning Platform for Population & Workforce Health Resilience  
 > **Format:** 10-Slide Executive Presentation  
 > **Target Audience:** Public Health Leadership (DHA, MOHAP, MOHRE), Infrastructure Executives, Hackathon Grand Jury  
 > **Platform Status:** 100% Deployed & Empirically Validated | 224/224 Passing Tests | Zero Mock Data  
@@ -9,7 +9,7 @@
 
 ## Slide 1: Title & The Core Mission
 
-### Headline: MUNZIR (منذر)
+### Headline: THERMOSENTINEL
 **Calibrated Early-Warning Platform for Population & Workforce Health Resilience**
 
 ```
@@ -21,7 +21,7 @@
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-* **Presenters:** Team Munzir (Dubai Hackathon Finalist)
+* **Presenters:** Team ThermoSentinel (Dubai Hackathon Finalist)
 * **Tagline:** *Predict. Protect. Prevent.*
 * **Sovereign AI Partner:** Inception 42 (G42) — `inception42/Jais-3-0.9B-Chat` on GPU
 * **Architecture:** Edge IoT (ESP32 Sentinel) + Azure Container Apps + HL7 FHIR R4 Native
@@ -45,7 +45,7 @@
 
 ### Headline: Direct 1:1 Alignment with the 6 Official Grand Jury Assessment Criteria
 
-| # | Official Assessment Dimension | Munzir Technical Implementation & Ground Truth | Live Demonstration & Verification Proof |
+| # | Official Assessment Dimension | ThermoSentinel Technical Implementation & Ground Truth | Live Demonstration & Verification Proof |
 | :--- | :--- | :--- | :--- |
 | **01** | **Health Impact & Clinical Relevance** | CKD-EPI 2021 race-free eGFR formula & KDIGO 2012 staging detecting sub-clinical AKI **+11.5 days** ahead of hospital surge; Compound multi-hazard engine (heat + PM10 silica synergy); Saves **3,480+ lost workdays** & avoids **25 ICU heat strokes** | `Clinical Sentinel` -> `[EXP] Renal Biomarkers` dual-axis trajectory curve & `Compound Hazard` directive generator |
 | **02** | **Technical Depth & Architecture** | Cloud-native Medallion Lakehouse (28k+ Parquets); 5-layer detection stack (EARS C2, Farrington GLM, LightGBM fusion with SHAP & 90% conformal intervals); Physical ESP32 Sentinel node with Stull wet-bulb; Inception 42 Jais LLM on GPU; Bayesian spatial deconvolution | Live situation map, Evidence Card SHAP waterfall, and physical ESP32 edge node with black-globe thermistor |
@@ -56,11 +56,11 @@
 
 ---
 
-## Slide 4: The 4 Cohesive Pillars of Munzir
+## Slide 4: The 4 Cohesive Pillars of ThermoSentinel
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                                   MUNZIR ARCHITECTURE                                  │
+│                                   THERMOSENTINEL ARCHITECTURE                                  │
 │                                                                                        │
 │  [1. PHYSICAL & BIOMARKER SENSING]    [2. EXPLAINABLE SPATIAL REASONING]               │
 │  • ESP32 Sentinel Edge Node (Black Globe) • Spatio-Temporal Deconvolution (Weibull Lag) │
@@ -91,7 +91,7 @@
 #### B. Spatio-Temporal Deconvolution (Solving Geolocation Ambiguity)
 * **The Reality:** Workers exposed at Jebel Ali Port travel 40 km back to residential accommodations in Muhaisnah or Deira, visiting private clinics 6–8 hours later.
 * **The Failure Mode:** A naive surveillance system flags Muhaisnah as an environmental hazard!
-* **The Munzir Solution:** Formulates a Bayesian spatio-temporal deconvolution combining a 2-parameter Weibull incubation density ($\text{mean lag } 6.2\text{ hours}$) with Dubai transit flow priors.
+* **The ThermoSentinel Solution:** Formulates a Bayesian spatio-temporal deconvolution combining a 2-parameter Weibull incubation density ($\text{mean lag } 6.2\text{ hours}$) with Dubai transit flow priors.
 * **Output:** Mathematically attributes the surge back to Jebel Ali Port (**53.4% posterior probability**) with a calibrated 95% spatial uncertainty ellipse.
 
 ---
@@ -133,7 +133,7 @@
 
 ### Headline: AED 1.36M Net Economic Benefit & Calibrated 8.11x BCR across 50,000 Workers
 
-Munzir rejects unrealistic 700:1 ratios that omit capital equipment costs. Across a standard regional deployment of **50,000 outdoor workers**, we model the full operational intervention program:
+ThermoSentinel rejects unrealistic 700:1 ratios that omit capital equipment costs. Across a standard regional deployment of **50,000 outdoor workers**, we model the full operational intervention program:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐

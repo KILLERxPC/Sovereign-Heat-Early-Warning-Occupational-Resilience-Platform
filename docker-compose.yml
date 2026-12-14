@@ -1,19 +1,22 @@
 services:
-  munzir:
+  thermosentinel:
     build:
       context: .
       dockerfile: Dockerfile
-    image: munzir:latest
-    container_name: munzir-platform
+    image: thermosentinel:latest
+    container_name: thermosentinel-platform
     restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
       - PORT=8000
-      - MUNZIR_ENV=production
+      - THERMOSENTINEL_ENV=production
+      - THERMOSENTINEL_LLM_BACKEND=${THERMOSENTINEL_LLM_BACKEND:-template}
+      - THERMOSENTINEL_DEMO_MODE=${THERMOSENTINEL_DEMO_MODE:-true}
+      - THERMOSENTINEL_DEFAULT_REGION=${THERMOSENTINEL_DEFAULT_REGION:-global_ilo}
       - PYTHONUNBUFFERED=1
-      - OPENAQ_API_KEY=${OPENAQ_API_KEY:-7d3d5a3165c2aebbc4573b32a0f7d68d599b2318d63d5143140006b5c5f350f3}
-      - SENTINEL_API_KEY=${SENTINEL_API_KEY:-munzir_sentinel_secret_2026}
+      - OPENAQ_API_KEY=${OPENAQ_API_KEY:-}
+      - THERMOSENTINEL_SENTINEL_KEY=${THERMOSENTINEL_SENTINEL_KEY:-}
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/feeds')"]
       interval: 30s
@@ -23,7 +26,7 @@ services:
 
   caddy:
     image: caddy:alpine
-    container_name: munzir-caddy
+    container_name: thermosentinel-caddy
     restart: unless-stopped
     ports:
       - "80:80"
@@ -33,7 +36,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - munzir
+      - thermosentinel
 
 volumes:
   caddy_data:

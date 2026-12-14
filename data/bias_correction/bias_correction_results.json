@@ -1,10 +1,13 @@
 {
   "metadata": {
-    "report_title": "Munzir Sentinel WBGT Microclimate Bias Correction & Model Calibration Report",
-    "calibration_site": "SITE-JA-01",
-    "calibration_site_name": "Jebel Ali Deepwater Port Terminal",
+    "report_title": "ThermoSentinel Sentinel WBGT Microclimate Bias Correction & Model Calibration Report",
+    "region_id": "global_ilo",
+    "region_name": "Global Multi-Climate Baseline (ILO / ISO 7243)",
+    "calibration_site": "SITE-GLB-01",
+    "calibration_site_name": "Deepwater Container Terminal Alpha",
+    "calibration_source": "REGIONAL_TRANSFER_BASELINE",
     "campaign_period": "2024-06-01 to 2024-06-30 (30 Days, 720 Hours)",
-    "methodology": "Diurnal & Coastal Humidity-Regime Stratified Bias Correction with Contiguous Time-Blocked CV",
+    "methodology": "Diurnal & Humidity-Regime Stratified Bias Correction with Contiguous Time-Blocked CV",
     "academic_standards": [
       "ISO 7243:2017",
       "Stull (2011)",
@@ -13,21 +16,10 @@
     ]
   },
   "audit": {
-    "days_count": 13,
+    "days_count": 2,
     "dates_available": [
       "2026-11-06",
-      "2026-11-07",
-      "2026-11-08",
-      "2026-11-09",
-      "2026-11-10",
-      "2026-11-11",
-      "2026-11-12",
-      "2026-11-13",
-      "2026-11-14",
-      "2026-11-15",
-      "2026-11-16",
-      "2026-11-17",
-      "2026-11-19"
+      "2026-12-14"
     ],
     "is_under_two_weeks": true,
     "sampling_interval": "1 minute hardware loop (ESP32 FreeRTOS); hourly aggregated for regional surveillance",
@@ -83,10 +75,10 @@
         "test_samples": 143,
         "train_samples": 568,
         "before_mae": 0.926,
-        "after_mae": 0.153,
+        "after_mae": 0.15,
         "before_rmse": 1.109,
-        "after_rmse": 0.201,
-        "mae_reduction_pct": 83.48
+        "after_rmse": 0.198,
+        "mae_reduction_pct": 83.8
       },
       {
         "fold": 2,
@@ -95,10 +87,10 @@
         "test_samples": 143,
         "train_samples": 568,
         "before_mae": 0.98,
-        "after_mae": 0.153,
+        "after_mae": 0.154,
         "before_rmse": 1.16,
-        "after_rmse": 0.193,
-        "mae_reduction_pct": 84.39
+        "after_rmse": 0.195,
+        "mae_reduction_pct": 84.29
       },
       {
         "fold": 3,
@@ -109,7 +101,7 @@
         "before_mae": 0.982,
         "after_mae": 0.157,
         "before_rmse": 1.159,
-        "after_rmse": 0.206,
+        "after_rmse": 0.21,
         "mae_reduction_pct": 84.01
       },
       {
@@ -119,10 +111,10 @@
         "test_samples": 143,
         "train_samples": 568,
         "before_mae": 0.986,
-        "after_mae": 0.167,
+        "after_mae": 0.171,
         "before_rmse": 1.179,
-        "after_rmse": 0.219,
-        "mae_reduction_pct": 83.06
+        "after_rmse": 0.222,
+        "mae_reduction_pct": 82.66
       },
       {
         "fold": 5,
@@ -131,10 +123,10 @@
         "test_samples": 139,
         "train_samples": 572,
         "before_mae": 1.013,
-        "after_mae": 0.166,
+        "after_mae": 0.165,
         "before_rmse": 1.193,
-        "after_rmse": 0.226,
-        "mae_reduction_pct": 83.61
+        "after_rmse": 0.225,
+        "mae_reduction_pct": 83.71
       }
     ],
     "conformal_target_coverage_pct": 90,
@@ -150,62 +142,62 @@
     },
     "after": {
       "n": 711,
-      "bias": 0.001,
+      "bias": -0.0,
       "mae": 0.159,
-      "rmse": 0.209,
+      "rmse": 0.21,
       "pearson_r": 0.9988
     },
     "improvements": {
       "mae_reduction_pct": 83.73,
-      "rmse_reduction_pct": 81.98,
+      "rmse_reduction_pct": 81.9,
       "bias_magnitude_before": 0.972,
-      "bias_magnitude_after": 0.001
+      "bias_magnitude_after": 0.0
     },
     "by_humidity_regime": {
       "before": {
         "low": {
-          "n": 146,
-          "bias": -1.472,
-          "mae": 1.474,
-          "rmse": 1.605,
-          "pearson_r": 0.9735
+          "n": 237,
+          "bias": -1.475,
+          "mae": 1.484,
+          "rmse": 1.612,
+          "pearson_r": 0.9808
         },
         "moderate": {
-          "n": 298,
-          "bias": -1.051,
-          "mae": 1.063,
-          "rmse": 1.232,
-          "pearson_r": 0.9945
+          "n": 335,
+          "bias": -0.778,
+          "mae": 0.784,
+          "rmse": 0.919,
+          "pearson_r": 0.9967
         },
         "high": {
-          "n": 267,
-          "bias": -0.61,
-          "mae": 0.61,
-          "rmse": 0.692,
-          "pearson_r": 0.9963
+          "n": 139,
+          "bias": -0.581,
+          "mae": 0.581,
+          "rmse": 0.647,
+          "pearson_r": 0.9964
         }
       },
       "after": {
         "low": {
-          "n": 146,
+          "n": 237,
           "bias": 0.002,
-          "mae": 0.162,
-          "rmse": 0.198,
-          "pearson_r": 0.9964
+          "mae": 0.169,
+          "rmse": 0.225,
+          "pearson_r": 0.9965
         },
         "moderate": {
-          "n": 298,
-          "bias": 0.001,
-          "mae": 0.172,
-          "rmse": 0.233,
-          "pearson_r": 0.9986
+          "n": 335,
+          "bias": -0.002,
+          "mae": 0.159,
+          "rmse": 0.211,
+          "pearson_r": 0.9988
         },
         "high": {
-          "n": 267,
-          "bias": -0.001,
+          "n": 139,
+          "bias": 0.001,
           "mae": 0.143,
-          "rmse": 0.185,
-          "pearson_r": 0.9984
+          "rmse": 0.181,
+          "pearson_r": 0.9982
         }
       }
     },
@@ -213,218 +205,218 @@
       {
         "hour": 0,
         "n": 28,
-        "bias": 0.009,
-        "mae": 0.14,
-        "rmse": 0.176,
-        "mean_sensor": 31.46,
-        "mean_model": 31.47
+        "bias": 0.012,
+        "mae": 0.134,
+        "rmse": 0.17,
+        "mean_sensor": 28.52,
+        "mean_model": 28.53
       },
       {
         "hour": 1,
         "n": 29,
-        "bias": 0.011,
+        "bias": 0.005,
         "mae": 0.15,
-        "rmse": 0.179,
-        "mean_sensor": 31.18,
-        "mean_model": 31.19
+        "rmse": 0.178,
+        "mean_sensor": 28.24,
+        "mean_model": 28.24
       },
       {
         "hour": 2,
         "n": 29,
-        "bias": 0.007,
-        "mae": 0.12,
-        "rmse": 0.138,
-        "mean_sensor": 31.0,
-        "mean_model": 31.0
+        "bias": 0.004,
+        "mae": 0.118,
+        "rmse": 0.137,
+        "mean_sensor": 28.06,
+        "mean_model": 28.06
       },
       {
         "hour": 3,
         "n": 29,
         "bias": 0.008,
-        "mae": 0.177,
-        "rmse": 0.234,
-        "mean_sensor": 31.02,
-        "mean_model": 31.03
+        "mae": 0.173,
+        "rmse": 0.23,
+        "mean_sensor": 28.08,
+        "mean_model": 28.09
       },
       {
         "hour": 4,
         "n": 29,
-        "bias": 0.01,
-        "mae": 0.131,
-        "rmse": 0.174,
-        "mean_sensor": 31.56,
-        "mean_model": 31.56
+        "bias": 0.008,
+        "mae": 0.133,
+        "rmse": 0.175,
+        "mean_sensor": 28.62,
+        "mean_model": 28.62
       },
       {
         "hour": 5,
         "n": 29,
-        "bias": 0.016,
-        "mae": 0.114,
-        "rmse": 0.142,
-        "mean_sensor": 31.4,
-        "mean_model": 31.41
+        "bias": 0.021,
+        "mae": 0.116,
+        "rmse": 0.143,
+        "mean_sensor": 28.46,
+        "mean_model": 28.48
       },
       {
         "hour": 6,
         "n": 30,
-        "bias": 0.019,
-        "mae": 0.239,
-        "rmse": 0.316,
-        "mean_sensor": 32.89,
-        "mean_model": 32.91
+        "bias": 0.02,
+        "mae": 0.234,
+        "rmse": 0.311,
+        "mean_sensor": 29.95,
+        "mean_model": 29.97
       },
       {
         "hour": 7,
         "n": 30,
-        "bias": 0.021,
-        "mae": 0.166,
-        "rmse": 0.226,
-        "mean_sensor": 34.23,
-        "mean_model": 34.26
+        "bias": 0.019,
+        "mae": 0.163,
+        "rmse": 0.227,
+        "mean_sensor": 31.29,
+        "mean_model": 31.31
       },
       {
         "hour": 8,
         "n": 30,
-        "bias": 0.025,
-        "mae": 0.174,
-        "rmse": 0.22,
-        "mean_sensor": 36.31,
-        "mean_model": 36.34
+        "bias": 0.009,
+        "mae": 0.166,
+        "rmse": 0.213,
+        "mean_sensor": 33.37,
+        "mean_model": 33.38
       },
       {
         "hour": 9,
         "n": 30,
-        "bias": 0.023,
+        "bias": -0.01,
         "mae": 0.119,
-        "rmse": 0.148,
-        "mean_sensor": 38.25,
-        "mean_model": 38.27
+        "rmse": 0.149,
+        "mean_sensor": 35.31,
+        "mean_model": 35.3
       },
       {
         "hour": 10,
         "n": 30,
-        "bias": 0.009,
-        "mae": 0.179,
-        "rmse": 0.206,
-        "mean_sensor": 40.8,
-        "mean_model": 40.81
+        "bias": -0.011,
+        "mae": 0.164,
+        "rmse": 0.196,
+        "mean_sensor": 37.86,
+        "mean_model": 37.85
       },
       {
         "hour": 11,
         "n": 30,
-        "bias": -0.013,
-        "mae": 0.129,
-        "rmse": 0.171,
-        "mean_sensor": 40.77,
-        "mean_model": 40.75
+        "bias": -0.03,
+        "mae": 0.146,
+        "rmse": 0.198,
+        "mean_sensor": 37.83,
+        "mean_model": 37.8
       },
       {
         "hour": 12,
         "n": 30,
-        "bias": -0.038,
-        "mae": 0.151,
-        "rmse": 0.173,
-        "mean_sensor": 40.79,
-        "mean_model": 40.75
+        "bias": -0.028,
+        "mae": 0.157,
+        "rmse": 0.184,
+        "mean_sensor": 37.85,
+        "mean_model": 37.82
       },
       {
         "hour": 13,
         "n": 30,
-        "bias": -0.049,
-        "mae": 0.192,
-        "rmse": 0.227,
-        "mean_sensor": 41.25,
-        "mean_model": 41.2
+        "bias": -0.03,
+        "mae": 0.181,
+        "rmse": 0.225,
+        "mean_sensor": 38.31,
+        "mean_model": 38.28
       },
       {
         "hour": 14,
         "n": 30,
-        "bias": -0.035,
+        "bias": -0.019,
         "mae": 0.186,
-        "rmse": 0.216,
-        "mean_sensor": 41.85,
-        "mean_model": 41.81
+        "rmse": 0.223,
+        "mean_sensor": 38.91,
+        "mean_model": 38.89
       },
       {
         "hour": 15,
         "n": 30,
-        "bias": -0.054,
-        "mae": 0.15,
-        "rmse": 0.179,
-        "mean_sensor": 39.66,
-        "mean_model": 39.61
+        "bias": -0.03,
+        "mae": 0.152,
+        "rmse": 0.181,
+        "mean_sensor": 36.72,
+        "mean_model": 36.69
       },
       {
         "hour": 16,
         "n": 30,
-        "bias": -0.047,
-        "mae": 0.184,
-        "rmse": 0.226,
-        "mean_sensor": 38.22,
-        "mean_model": 38.17
+        "bias": -0.028,
+        "mae": 0.183,
+        "rmse": 0.234,
+        "mean_sensor": 35.28,
+        "mean_model": 35.25
       },
       {
         "hour": 17,
         "n": 30,
-        "bias": -0.026,
-        "mae": 0.129,
-        "rmse": 0.162,
-        "mean_sensor": 37.1,
-        "mean_model": 37.08
+        "bias": -0.016,
+        "mae": 0.136,
+        "rmse": 0.174,
+        "mean_sensor": 34.16,
+        "mean_model": 34.15
       },
       {
         "hour": 18,
         "n": 30,
-        "bias": 0.024,
-        "mae": 0.335,
-        "rmse": 0.437,
-        "mean_sensor": 35.34,
-        "mean_model": 35.36
+        "bias": 0.003,
+        "mae": 0.345,
+        "rmse": 0.434,
+        "mean_sensor": 32.4,
+        "mean_model": 32.4
       },
       {
         "hour": 19,
         "n": 30,
-        "bias": 0.025,
-        "mae": 0.139,
+        "bias": 0.016,
+        "mae": 0.137,
         "rmse": 0.172,
-        "mean_sensor": 34.5,
-        "mean_model": 34.53
+        "mean_sensor": 31.56,
+        "mean_model": 31.58
       },
       {
         "hour": 20,
         "n": 30,
-        "bias": 0.023,
-        "mae": 0.119,
-        "rmse": 0.158,
-        "mean_sensor": 34.31,
-        "mean_model": 34.33
+        "bias": 0.022,
+        "mae": 0.121,
+        "rmse": 0.16,
+        "mean_sensor": 31.37,
+        "mean_model": 31.39
       },
       {
         "hour": 21,
         "n": 30,
-        "bias": 0.025,
+        "bias": 0.019,
         "mae": 0.129,
         "rmse": 0.162,
-        "mean_sensor": 33.35,
-        "mean_model": 33.38
+        "mean_sensor": 30.41,
+        "mean_model": 30.43
       },
       {
         "hour": 22,
         "n": 29,
-        "bias": 0.015,
-        "mae": 0.142,
-        "rmse": 0.184,
-        "mean_sensor": 32.51,
-        "mean_model": 32.53
+        "bias": 0.023,
+        "mae": 0.147,
+        "rmse": 0.188,
+        "mean_sensor": 29.57,
+        "mean_model": 29.59
       },
       {
         "hour": 23,
         "n": 29,
-        "bias": 0.011,
-        "mae": 0.119,
-        "rmse": 0.148,
-        "mean_sensor": 32.11,
-        "mean_model": 32.12
+        "bias": 0.014,
+        "mae": 0.123,
+        "rmse": 0.151,
+        "mean_sensor": 29.17,
+        "mean_model": 29.18
       }
     ]
   },
@@ -433,8 +425,8 @@
       "strategy": "Leave-One-Sensor-Out Spatial Cross-Validation (LOSO)",
       "transfers": [
         {
-          "train_sensor": "SENT-001 (SITE-JA-01 Jebel Ali)",
-          "held_out_sensor": "SENT-002 (SITE-AQ-01 Al Quoz)",
+          "train_sensor": "SENT-001 (SITE-JA-01 Primary Reference)",
+          "held_out_sensor": "SENT-002 (SITE-AQ-01 Secondary Reference)",
           "n_test_samples": 718,
           "before_mae": 0.597,
           "after_mae": 0.402,
@@ -444,8 +436,8 @@
           "rmse_reduction_pct": 34.43
         },
         {
-          "train_sensor": "SENT-002 (SITE-AQ-01 Al Quoz)",
-          "held_out_sensor": "SENT-001 (SITE-JA-01 Jebel Ali)",
+          "train_sensor": "SENT-002 (SITE-AQ-01 Secondary Reference)",
+          "held_out_sensor": "SENT-001 (SITE-JA-01 Primary Reference)",
           "n_test_samples": 711,
           "before_mae": 0.977,
           "after_mae": 0.418,
@@ -459,90 +451,40 @@
     },
     "spatial_register": [
       {
-        "site_id": "SITE-JA-01",
-        "site_name": "Jebel Ali Deepwater Port Terminal",
-        "district_id": "DXB-JA",
+        "site_id": "SITE-GLB-01",
+        "site_name": "Deepwater Container Terminal Alpha",
+        "district_id": "GLB-PORT",
         "workforce": 3200,
         "confidence_flag": "SENSED",
-        "spatial_validated": true,
-        "conformal_multiplier": 1.0,
-        "note": "Primary in-situ Sentinel node (SENT-001). Time-blocked cross-validated."
-      },
-      {
-        "site_id": "SITE-JA-02",
-        "site_name": "Jebel Ali Heavy Fabrication Yard",
-        "district_id": "DXB-JA",
-        "workforce": 1400,
-        "confidence_flag": "UNVALIDATED-SPATIALLY",
         "spatial_validated": false,
         "conformal_multiplier": 1.5,
-        "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
+        "note": "Regional primary node baseline (Global Multi-Climate Baseline (ILO / ISO 7243)). Calibrated via regional ERA5 transfer prior with conservative uncertainty weighting."
       },
       {
-        "site_id": "SITE-AQ-01",
-        "site_name": "Al Quoz Structural Steel Yard",
-        "district_id": "DXB-AQ",
+        "site_id": "SITE-GLB-02",
+        "site_name": "Heavy Marine Fabrication Yard",
+        "district_id": "GLB-PORT",
         "workforce": 1850,
-        "confidence_flag": "LOSO-VALIDATED",
-        "spatial_validated": true,
-        "conformal_multiplier": 1.0,
-        "note": "Secondary Sentinel node (SENT-002). Validated via Leave-One-Sensor-Out transfer."
-      },
-      {
-        "site_id": "SITE-AQ-02",
-        "site_name": "Al Quoz Food Processing & Central Canteen",
-        "district_id": "DXB-AQ",
-        "workforce": 950,
         "confidence_flag": "UNVALIDATED-SPATIALLY",
         "spatial_validated": false,
         "conformal_multiplier": 1.5,
         "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
       },
       {
-        "site_id": "SITE-DS-01",
-        "site_name": "Dubai South Infrastructure Mega-Site",
-        "district_id": "DXB-DS",
-        "workforce": 4200,
+        "site_id": "SITE-GLB-03",
+        "site_name": "Intermodal Air Cargo Apron",
+        "district_id": "GLB-LOG",
+        "workforce": 2400,
         "confidence_flag": "UNVALIDATED-SPATIALLY",
         "spatial_validated": false,
         "conformal_multiplier": 1.5,
         "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
       },
       {
-        "site_id": "SITE-DS-02",
-        "site_name": "Aviation Cargo Logistics Hub",
-        "district_id": "DXB-DS",
+        "site_id": "SITE-GLB-04",
+        "site_name": "Metro Rail Infrastructure Segment",
+        "district_id": "GLB-CTRL",
         "workforce": 1600,
-        "confidence_flag": "UNVALIDATED-SPATIALLY",
-        "spatial_validated": false,
-        "conformal_multiplier": 1.5,
-        "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
-      },
-      {
-        "site_id": "SITE-RK-01",
-        "site_name": "Ras Al Khor Fleet Maintenance Depot",
-        "district_id": "DXB-RK",
-        "workforce": 800,
-        "confidence_flag": "UNVALIDATED-SPATIALLY",
-        "spatial_validated": false,
-        "conformal_multiplier": 1.5,
-        "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
-      },
-      {
-        "site_id": "SITE-BB-01",
-        "site_name": "Business Bay Commercial Tower Complex",
-        "district_id": "DXB-BB",
-        "workforce": 2600,
-        "confidence_flag": "UNVALIDATED-SPATIALLY",
-        "spatial_validated": false,
-        "conformal_multiplier": 1.5,
-        "note": "Unsensored site. Bias correction transferred as lower-confidence estimate. Conformal uncertainty band widened by +50%. No empirical error claimed."
-      },
-      {
-        "site_id": "SITE-DR-01",
-        "site_name": "Deira Central Medical Complex",
-        "district_id": "DXB-DR",
-        "workforce": 1100,
         "confidence_flag": "UNVALIDATED-SPATIALLY",
         "spatial_validated": false,
         "conformal_multiplier": 1.5,
@@ -579,16 +521,16 @@
       "23": -0.534
     },
     "regime_offsets": {
-      "low": 0.071,
+      "low": 0.035,
       "moderate": -0.028,
-      "high": -0.008
+      "high": 0.007
     },
     "residual_std": {
-      "low": 0.193,
-      "moderate": 0.226,
-      "high": 0.179
+      "low": 0.22,
+      "moderate": 0.204,
+      "high": 0.174
     },
-    "overall_residual_std": 0.202
+    "overall_residual_std": 0.204
   },
   "limitations_and_disclosures": {
     "sensor_count": "Currently 2 nodes modeled (SENT-001 at Jebel Ali, SENT-002 at Al Quoz). Additional nodes required for city-wide mesh.",

@@ -1,5 +1,5 @@
 """
-Comprehensive Automated Test Suite for Munzir Championship Features (Phases 22-25).
+Comprehensive Automated Test Suite for ThermoSentinel Championship Features (Phases 22-25).
 Verifies:
   1. ISO 7933 Predicted Heat Strain & Nocturnal Thermal Debt APIs
   2. Hands-Free Multilingual Two-Way Voice Intercom API
@@ -10,7 +10,7 @@ Verifies:
 
 import pytest
 from fastapi.testclient import TestClient
-from munzir.api.app import app
+from thermosentinel.api.app import app
 
 
 @pytest.fixture(scope="module")

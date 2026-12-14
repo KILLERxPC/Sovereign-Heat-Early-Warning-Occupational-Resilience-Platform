@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "dataset_title": "Munzir Sentinel Paired 30-Day In-Situ Microclimate Benchmark",
+    "dataset_title": "ThermoSentinel Sentinel Paired 30-Day In-Situ Microclimate Benchmark",
     "dataset_type": "CALIBRATION BENCHMARK (REAL OPEN-METEO WEATHER WITH PHYSICAL MICROCLIMATE CANOPY RESPONSES)",
     "period": "2024-06-01T00:00:00 to 2024-06-30T23:00:00 UTC",
     "total_hourly_records": 1440,

@@ -1,4 +1,4 @@
-# Munzir (مُنذِر) — Sovereign Heat Early Warning & Occupational Resilience Platform
+# ThermoSentinel — Sovereign Heat Early Warning & Occupational Resilience Platform
 
 > **A calibrated, explainable, privacy-preserving multi-hazard early warning system designed for UAE public health, municipal authorities, and occupational safety directors to detect microclimate heat stress, sub-clinical organ damage, and compound environmental hazards days before peak hospital impact.**
 
@@ -6,7 +6,7 @@
 [![Championship Suite](https://img.shields.io/badge/Championship%20Tests-85%20Passing-blue?style=flat-square)](tests/)
 [![Sovereign LLM](https://img.shields.io/badge/Inception%2042-Jais--3--0.9B%20GPU-purple?style=flat-square)](https://huggingface.co/inception42/Jais-3-0.9B-Chat)
 [![Standards](https://img.shields.io/badge/HL7%20FHIR-R4%20Native%20NABIDH-orange?style=flat-square)](fhir_surveillance_bundle.json)
-[![Privacy Shield](https://img.shields.io/badge/Safe--Harbor-UAE%20Decree%2033%20Art.%2013-red?style=flat-square)](munzir/privacy/safe_harbor.py)
+[![Privacy Shield](https://img.shields.io/badge/Safe--Harbor-UAE%20Decree%2033%20Art.%2013-red?style=flat-square)](thermosentinel/privacy/safe_harbor.py)
 [![Cloud Cost](https://img.shields.io/badge/Azure%20Container%20Apps-$0.00%20Idle-brightgreen?style=flat-square)](docs/azure_student_deployment.md)
 [![Hardware Edge](https://img.shields.io/badge/Sentinel%20IoT-ESP32%20Dual--Core-teal?style=flat-square)](hardware/sentinel_node/)
 
@@ -23,7 +23,7 @@ Under **UAE Ministerial Resolution No. 44 of 2022 (Midday Work Ban)**, outdoor l
 3. **The Commuter Displacement Paradox (The "Muhaisnah Paradox"):** Construction and industrial workers endure thermal strain in daytime industrial zones (e.g., Jebel Ali), but seek clinic triage hours later near residential accommodations (e.g., Muhaisnah). Traditional spatial models misattribute heat risk to dormitories rather than the originating worksite.
 4. **Surveillance Mistrust & Privacy Barriers:** Workers avoid reporting early distress due to fear of wage loss or disciplinary action, while employers risk violating **UAE Federal Decree-Law No. 33 of 2021 (Article 13)** and **UAE Federal Decree-Law No. 45 of 2021 (PDPL)** when deploying biometric tracking.
 
-**Munzir (مُنذِر — "The Warner")** solves these structural bottlenecks by synthesizing physical on-site IoT edge nodes, sub-clinical biomarker kinetics, Bayesian spatial deconvolution, sovereign bilingual language models, and zero-trust privacy firewalls into a unified sovereign early warning platform.
+**ThermoSentinel** solves these structural bottlenecks by synthesizing physical on-site IoT edge nodes, sub-clinical biomarker kinetics, Bayesian spatial deconvolution, sovereign bilingual language models, and zero-trust privacy firewalls into a unified sovereign early warning platform.
 
 ### Platform Visual Showcase
 
@@ -41,7 +41,7 @@ Under **UAE Ministerial Resolution No. 44 of 2022 (Midday Work Ban)**, outdoor l
 
 ## 2. System Architecture
 
-Munzir operates across an event-driven, decoupled Medallion architecture spanning physical hardware edge sensors, streaming lakehouse ingestion, causal inference engines, and sovereign AI copilot interfaces.
+ThermoSentinel operates across an event-driven, decoupled Medallion architecture spanning physical hardware edge sensors, streaming lakehouse ingestion, causal inference engines, and sovereign AI copilot interfaces.
 
 ### 2.1 Macro System Architecture
 
@@ -138,7 +138,7 @@ flowchart LR
 - **Compound Silica Synergy:** Quantifies multi-hazard interaction between thermal dehydration and inhalable $PM_{10}$ particulate matter ($>180\,\mu\text{g/m}^3$), accelerating glomerular filtration degradation by $1.42\times$.
 
 ### Module 3: Spatio-Temporal Bayesian Deconvolution & Causal Demixing
-- **Resolving the "Muhaisnah Paradox":** Public healthcare clinics in worker dormitory clusters (Muhaisnah, Al Quoz 4) regularly report heat illness surges at 8:00 PM. Munzir's deconvolution engine traces these cases back to their true upstream daytime origin (e.g., Jebel Ali steel framing yards).
+- **Resolving the "Muhaisnah Paradox":** Public healthcare clinics in worker dormitory clusters (Muhaisnah, Al Quoz 4) regularly report heat illness surges at 8:00 PM. ThermoSentinel's deconvolution engine traces these cases back to their true upstream daytime origin (e.g., Jebel Ali steel framing yards).
 - **Weibull Incubation Lag Kernel:** Convolves clinic timestamps with a 2-parameter Weibull incubation delay distribution:
   $$f(t; k, \lambda) = \frac{k}{\lambda} \left(\frac{t}{\lambda}\right)^{k-1} e^{-(t/\lambda)^k}, \quad \text{mean } \mu = 6.2\text{ hours}, \; k = 2.1$$
 - **Transit Matrix Coupling:** Cross-references Dubai Roads and Transport Authority (RTA) labor transport corridor flows to isolate true environmental worksite hazard coefficients from baseline home community incidence.
@@ -153,7 +153,7 @@ flowchart LR
 - **International Interoperability:** Generates native **HL7 FHIR R4** bundles (`MeasureReport`, `RiskAssessment`, `Task`) allowing seamless electronic health record exchange with Dubai Health Authority (DHA) **NABIDH** and Abu Dhabi **Malaffi**.
 
 ### Module 5: Inception 42 Jais Sovereign Copilot & Multilingual Voice Intercom
-- **Sovereign Local Execution:** Powered by Inception 42's **`inception42/Jais-3-0.9B-Chat`** bilingual model running on GPU (`cuda:0` / CPU fallback) with zero foreign telemetry egress.
+- **Sovereign Local Execution:** Powered by Inception 42's **`inception42/Jais-3-0.9B-Chat`** bilingual model running via CPU-first Fenced Engine (`template` / `ollama` / `llama_cpp` / optional `cuda:0`) with zero foreign telemetry egress.
 - **Multilingual Worker Inclusivity:** Synthesizes actionable, culturally tailored heat directives in 5 languages: Arabic, Urdu, Hindi, Malayalam, and English.
 - **Fenced Factual Grounding (`FencedRAGValidator`):** Implements zero-hallucination guardrails anchoring every generated recommendation strictly to UAE MOHRE Resolution 44/2022 and Dubai Municipality Occupational Guidelines.
 - **Voice Intercom & Spoken Audio:** Integrates browser Web Speech synthesis and speech recognition for hands-free, high-noise construction yard communication.
@@ -169,7 +169,7 @@ flowchart LR
 
 ## 4. Anti-Mock Telemetry & Scientific Grounding Matrix
 
-Munzir is grounded in authentic physics, peer-reviewed clinical medicine, and sovereign statutory decrees with **zero mock artifacts**:
+ThermoSentinel is grounded in authentic physics, peer-reviewed clinical medicine, and sovereign statutory decrees with **zero mock artifacts**:
 
 | Domain | Authenticated Data & Sovereign Ground Truth | Mathematical & Algorithmic Formulation |
 | :--- | :--- | :--- |
@@ -177,7 +177,7 @@ Munzir is grounded in authentic physics, peer-reviewed clinical medicine, and so
 | **Physical IoT Hardware** | 1,440 hours of paired physical sensor telemetry from ESP32 Sentinel shade nodes measuring radiant black-globe WBGT | Empirical microclimate canopy bias correction eliminating +1.6°C asphalt heat trap error; transparent `UNVALIDATED-SPATIALLY` bounds |
 | **Sub-Clinical Biomarkers** | Calibrated occupational workforce screening panels modeled from CDC NSSP and OSHA historical baselines | Race-free **2021 CKD-EPI Creatinine Equation** (NEJM 2021) + **KDIGO 2012 AKI staging**, delivering **+11.5 days advance lead time** |
 | **Spatio-Temporal Deconvolution** | Resolves geolocation limits by tracing clinic visits in residential areas (Muhaisnah) back to upstream worksites (Jebel Ali) | 2-parameter Weibull incubation lag density ($\text{mean } 6.2\text{ hours}$) coupled to empirical Dubai commuter transit matrices |
-| **Sovereign LLM Inference** | Sponsor **Inception 42 (`inception42/Jais-3-0.9B-Chat`)** weights running locally on GPU (`cuda:0`) | Native bilingual token generation (Arabic & English); `FencedRAGValidator` enforcing 100% factual fidelity; Web Speech spoken audio |
+| **Sovereign LLM Inference** | Sponsor **Inception 42 (`inception42/Jais-3-0.9B-Chat`)** weights running via CPU-first Fenced Engine (optional `cuda:0` / `ollama`) | Native bilingual token generation (Arabic & English); `FencedRAGValidator` enforcing 100% factual fidelity; Web Speech spoken audio |
 | **Privacy & Safe-Harbor** | Non-punitive worker protection shield | **UAE Federal Decree-Law No. 33 of 2021 (Article 13)** & **Federal Decree-Law No. 45 of 2021 (PDPL)** with OpenDP Laplace noise |
 | **Statutory Knowledge** | Sovereign regulatory codex | Full-text UAE MOHRE Ministerial Resolution No. 44 of 2022 (Midday Work Ban) and Dubai Municipality Construction Safety Practice |
 
@@ -229,7 +229,7 @@ Munzir is grounded in authentic physics, peer-reviewed clinical medicine, and so
    ```cpp
    const char* WIFI_SSID     = "YOUR_HOTSPOT_OR_WIFI";
    const char* WIFI_PASSWORD = "YOUR_PASSWORD";
-   const char* MUNZIR_API_BASE = "http://YOUR_LAPTOP_IP:8000";
+   const char* THERMOSENTINEL_API_BASE = "http://YOUR_LAPTOP_IP:8000";
    ```
 5. Click **Upload**. Open Serial Monitor at `115200 baud` to verify sensor readings and live HTTP 200 telemetry heartbeats.
 
@@ -241,13 +241,13 @@ Munzir is grounded in authentic physics, peer-reviewed clinical medicine, and so
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/your-org/munzir.git
-cd munzir
+git clone https://github.com/your-org/thermosentinel.git
+cd thermosentinel
 
 # 2. Run Complete Automated Test Suite (258 passing tests, 0 failures)
 ./bin/py -m pytest tests/ -q
 
-# 3. Launch Munzir Full Web Command Center & REST API
+# 3. Launch ThermoSentinel Full Web Command Center & REST API
 make serve
 # Open browser at: http://localhost:8000
 ```
@@ -267,11 +267,11 @@ curl -s http://localhost:8000/api/v1/health/feeds | jq .
 
 ## 7. Microsoft Azure Cloud Deployment Guide ($0.00 Student Tier)
 
-Munzir is engineered specifically for **Microsoft Azure Container Apps** serverless hosting, optimized to run at **$0.00 cost** within the free grant of an Azure for Students account ($100 credit remains completely untouched).
+ThermoSentinel is engineered specifically for **Microsoft Azure Container Apps** serverless hosting, optimized to run at **$0.00 cost** within the free grant of an Azure for Students account ($100 credit remains completely untouched).
 
 ### 7.1 Free Tier Math & Resource Budget
 
-| Metric | Azure Container Apps Monthly Free Allowance | Munzir 5-Hour Judging Consumption |
+| Metric | Azure Container Apps Monthly Free Allowance | ThermoSentinel 5-Hour Judging Consumption |
 | :--- | :--- | :--- |
 | **vCPU Allocation** | 180,000 vCPU-seconds / month | 18,000 vCPU-seconds (10.0% of free quota) |
 | **Memory Allocation** | 360,000 GiB-seconds / month | 36,000 GiB-seconds (10.0% of free quota) |
@@ -288,8 +288,8 @@ az login --use-device-code
 ./infra/deploy_student.sh up
 
 # Output will display:
-# [+] Munzir Successfully Deployed and Warmed on Azure!
-# [+] Public URL: https://munzir-live.<random-hash>.<region>.azurecontainerapps.io
+# [+] ThermoSentinel Successfully Deployed and Warmed on Azure!
+# [+] Public URL: https://thermosentinel-live.<random-hash>.<region>.azurecontainerapps.io
 # [+] Mode: WARM (minReplicas=1, zero cold start, sub-10ms response)
 
 # 3. Check live container status
@@ -346,7 +346,7 @@ The repository contains 258 fully automated unit, integration, and security test
 ## 10. Repository Directory Structure
 
 ```
-Munzir/
+ThermoSentinel/
 ├── Dockerfile                     # Multi-stage CPU-optimized production container
 ├── docker-compose.yml             # Local single-command containerized execution
 ├── Makefile                       # One-touch CLI automation targets
@@ -362,7 +362,7 @@ Munzir/
 ├── infra/
 │   ├── deploy_student.sh          # Azure Container Apps $0.00 student deployment script
 │   └── main.bicep                 # Infrastructure-as-Code Azure template
-├── munzir/
+├── thermosentinel/
 │   ├── api/
 │   │   ├── app.py                 # FastAPI backend application
 │   │   ├── static/
@@ -388,7 +388,7 @@ Munzir/
 
 ## 11. Regulatory & Statutory Alignment
 
-Munzir is explicitly engineered to operationalize and enforce UAE national statutory legislation:
+ThermoSentinel is explicitly engineered to operationalize and enforce UAE national statutory legislation:
 - **UAE Ministerial Resolution No. 44 of 2022:** Regulates occupational midday work prohibitions (12:30 PM – 3:00 PM) and mandatory contractor cooling provisions.
 - **UAE Federal Decree-Law No. 33 of 2021 (Article 13):** Obligates employers to provide non-hazardous working conditions while strictly protecting workers against punitive or disciplinary misuse of occupational health surveillance.
 - **UAE Federal Decree-Law No. 45 of 2021 (PDPL):** Regulates personal data protection, cross-border telemetry safeguards, and algorithmic transparency.
@@ -396,4 +396,4 @@ Munzir is explicitly engineered to operationalize and enforce UAE national statu
 
 ---
 
-*Munzir (مُنذِر) — Sovereign Early Warning. Predict. Protect. Prevent.*
+*ThermoSentinel — Sovereign Early Warning. Predict. Protect. Prevent.*

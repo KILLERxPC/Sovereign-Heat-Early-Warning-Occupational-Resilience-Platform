@@ -16,19 +16,19 @@ import numpy as np
 from datetime import datetime
 from fastapi.testclient import TestClient
 
-from munzir.config import WORKPLACE_MIN_GROUP_SIZE, SMALL_CELL_K
-from munzir.whatif.config import (
+from thermosentinel.config import WORKPLACE_MIN_GROUP_SIZE, SMALL_CELL_K
+from thermosentinel.whatif.config import (
     load_assumptions_config,
     get_unverified_assumptions,
 )
-from munzir.whatif.exposure import (
+from thermosentinel.whatif.exposure import (
     WorkSchedule,
     ExposureCalculator,
 )
-from munzir.whatif.monte_carlo import MonteCarloInterventionSimulator
-from munzir.whatif.sensitivity import TornadoSensitivityAnalyzer
-from munzir.whatif.simulator import WhatIfSimulator
-from munzir.api.app import app
+from thermosentinel.whatif.monte_carlo import MonteCarloInterventionSimulator
+from thermosentinel.whatif.sensitivity import TornadoSensitivityAnalyzer
+from thermosentinel.whatif.simulator import WhatIfSimulator
+from thermosentinel.api.app import app
 
 
 # --- Test 1: Hand-Checkable Deterministic Exposure Recomputation ---

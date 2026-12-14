@@ -1,0 +1,161 @@
+region_id: in_south
+region_name: Tamil Nadu Industrial Corridor, India
+state_name: Tamil Nadu
+country_name: India
+country_code: IN
+timezone: Asia/Kolkata
+default_language: en
+languages: [en, ta, hi]
+emergency_number: "108"
+emergency_service_name: Tamil Nadu 108 Emergency Response Service
+currency:
+  code: INR
+  symbol: "₹"
+  locale: en-IN
+economic_defaults:
+  cost_per_lost_workday: 1200.0
+  severe_case_medical_cost: 42000.0
+  hourly_inspector_cost: 450.0
+  bus_shift_cost: 6500.0
+  trailer_shift_cost: 2200.0
+  water_cost_per_liter: 2.0
+  electrolyte_cost_per_sachet: 12.0
+  canopy_monthly_per_worker: 280.0
+  hydration_daily_per_worker: 22.0
+  split_shift_monthly_per_worker: 150.0
+climate_baseline:
+  mean_temp_c: 29.8
+  seasonal_amp_c: 6.2
+  peak_day_of_year: 145
+  base_rh_pct: 68.0
+  base_pm25: 42.0
+  summer_wbgt_fallback: 32.9
+  winter_dust_elevation: 8.0
+map_bounds:
+  lat_min: 12.65
+  lat_max: 13.30
+  lon_min: 79.65
+  lon_max: 80.38
+  center_lat: 13.0827
+  center_lon: 80.2707
+  radius_km_ring: 18.0
+regulatory:
+  authority_short: NDMA / TN DISH
+  authority_full: National Disaster Management Authority (NDMA) & TN Directorate of Industrial Safety and Health
+  health_authority: Tamil Nadu Directorate of Public Health & Preventive Medicine
+  primary_statute: NDMA Heat Wave Action Plan Guidelines & Factories Act 1948 (Sec. 19 Drinking Water & Rest)
+  privacy_statute: Digital Personal Data Protection (DPDP) Act 2023 — Aggregate Workforce Health Shield
+  fhir_profile: abdm_india
+  midday_break_window: "12:00 - 15:30"
+  wbgt_caution_c: 28.0
+  wbgt_extreme_caution_c: 30.0
+  wbgt_danger_c: 32.0
+  penalty_summary: Factories Act enforcement directives & Tamil Nadu HAP shift suspension orders
+  non_disciplinary_banner: "Aggregate surveillance rates only — protected under India DPDP Act 2023; strictly non-punitive."
+districts:
+  - id: TN-CHE
+    name: Chennai North & Ennore Port
+    lat: 13.1520
+    lon: 80.2950
+    population: 2100000
+    urban_type: metro
+    workforce_est: 20000
+    wbgt_risk_factor: 1.15
+    pm25_risk_factor: 1.20
+  - id: TN-TIR
+    name: Tiruvallur Industrial Belt
+    lat: 13.1438
+    lon: 79.9077
+    population: 920000
+    urban_type: industrial_suburb
+    workforce_est: 14000
+    wbgt_risk_factor: 1.12
+    pm25_risk_factor: 1.15
+  - id: TN-KAN
+    name: Sriperumbudur Manufacturing Hub
+    lat: 12.9700
+    lon: 79.9400
+    population: 680000
+    urban_type: industrial
+    workforce_est: 10000
+    wbgt_risk_factor: 1.08
+    pm25_risk_factor: 1.08
+  - id: TN-CGL
+    name: Chengalpattu & Ambattur Worker Zone
+    lat: 12.7900
+    lon: 80.0200
+    population: 850000
+    urban_type: worker_residential
+    workforce_est: 6000
+    wbgt_risk_factor: 0.96
+    pm25_risk_factor: 0.98
+sites:
+  - id: SITE-TN-01
+    name: Ennore Thermal & Marine Port
+    district_id: TN-CHE
+    lat: 13.2300
+    lon: 80.3200
+    workforce: 2800
+    site_type: outdoor_logistics
+  - id: SITE-TN-02
+    name: Sriperumbudur Electronics & Logistics Park
+    district_id: TN-KAN
+    lat: 12.9700
+    lon: 79.9400
+    workforce: 5200
+    site_type: factory
+  - id: SITE-TN-03
+    name: Ambattur Industrial Estate Fabrication Yard
+    district_id: TN-TIR
+    lat: 13.1100
+    lon: 80.1600
+    workforce: 1900
+    site_type: outdoor_construction
+  - id: SITE-TN-04
+    name: Maraimalai Nagar Automotive Assembly
+    district_id: TN-CGL
+    lat: 12.7900
+    lon: 80.0200
+    workforce: 3100
+    site_type: factory
+depots:
+  - depot_id: DEPOT-TN-01
+    name: North Chennai Port Response Yard
+    latitude: 13.1800
+    longitude: 80.2900
+    available_cooling_buses: 12
+    available_misting_trailers: 20
+    water_tanker_capacity_tons: 160.0
+  - depot_id: DEPOT-TN-02
+    name: Sriperumbudur SIPCOT Safety Depot
+    latitude: 12.9850
+    longitude: 79.9700
+    available_cooling_buses: 15
+    available_misting_trailers: 25
+    water_tanker_capacity_tons: 200.0
+clinic_hubs:
+  - clinic_id: CLINIC-TN-CGL
+    name: Chengalpattu & Ambattur Worker Health Center
+    district_name: Chengalpattu & Ambattur Worker Zone
+    latitude: 12.7900
+    longitude: 80.0200
+transit_matrix:
+  SITE-TN-01:
+    Chengalpattu & Ambattur Worker Zone: 0.35
+    Chennai North & Ennore Port: 0.45
+    Tiruvallur Industrial Belt: 0.20
+  SITE-TN-02:
+    Sriperumbudur Manufacturing Hub: 0.45
+    Chengalpattu & Ambattur Worker Zone: 0.35
+  SITE-TN-03:
+    Tiruvallur Industrial Belt: 0.45
+    Chengalpattu & Ambattur Worker Zone: 0.35
+openaq_stations:
+  - location_id: 8118
+    name: Chennai Manali Industrial (CPCB)
+    lat: 13.1645
+    lon: 80.2628
+  - location_id: 8119
+    name: Chennai Velachery
+    lat: 12.9815
+    lon: 80.2180

@@ -1,17 +1,17 @@
 """
-Unit & Integration Tests for MUNZIR Health & Resilience Impact Model (Phase 7)
+Unit & Integration Tests for ThermoSentinel Health & Resilience Impact Model (Phase 7)
 """
 
 import pytest
-from munzir.impact.models import (
+from thermosentinel.impact.models import (
     WorkforceAssumptions,
     EconomicAssumptions,
     ClinicalAssumptions,
     DetectionPerformanceParams,
     ImpactCalculatorRequest,
 )
-from munzir.impact.calculator import HealthResilienceImpactCalculator
-from munzir.impact.policy_report import DistrictPolicyEvidenceGenerator
+from thermosentinel.impact.calculator import HealthResilienceImpactCalculator
+from thermosentinel.impact.policy_report import DistrictPolicyEvidenceGenerator
 
 
 def test_default_assumptions_integrity():
@@ -123,13 +123,24 @@ def test_user_editable_custom_request():
 
 
 def test_district_policy_evidence_generator():
-    """Verify privacy-preserving aggregate policy evidence report generation."""
-    gen = DistrictPolicyEvidenceGenerator(random_seed=42)
+    """Verify privacy-preserving aggregate policy evidence report generation across regions."""
+    # Default Global ILO report
+    global_gen = DistrictPolicyEvidenceGenerator(random_seed=42)
+    global_report = global_gen.generate_policy_evidence_report(month_name="August 2024")
+    assert global_report.reporting_period == "August 2024"
+    assert global_report.total_monitored_workforce == 50000
+    assert len(global_report.districts) == 4
+    global_md = global_gen.export_markdown_brief(global_report)
+    assert "Regulatory Policy Evidence Brief" in global_md
+    assert "ILO" in global_md
+
+    # UAE Dubai report with MOHRE statutory assertions
+    gen = DistrictPolicyEvidenceGenerator(random_seed=42, region_key="ae_dubai")
     report = gen.generate_policy_evidence_report(month_name="August 2024")
 
     assert report.reporting_period == "August 2024"
-    assert report.total_monitored_workforce == 50000
-    assert len(report.districts) == 4
+    assert report.total_monitored_workforce == 77500
+    assert len(report.districts) == 10
 
     for dist in report.districts:
         assert dist.extreme_wbgt_hours_gt_32c > 100.0
@@ -147,7 +158,8 @@ def test_district_policy_evidence_generator():
     # Verify Markdown export
     md = gen.export_markdown_brief(report)
     assert "Regulatory Policy Evidence Brief" in md
-    assert "MOHRE Statutory Midday Work Ban" in md
+    assert "MOHRE / DHA Statutory Heat Stress Enforcement" in md
+    assert "Ministerial Resolution No. 44 of 2022" in md
     assert "Differential Privacy" in md
 
 

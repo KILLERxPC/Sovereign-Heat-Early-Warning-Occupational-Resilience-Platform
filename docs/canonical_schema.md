@@ -1,6 +1,6 @@
-# Munzir Canonical Data Model (Silver/Gold)
+# ThermoSentinel Canonical Data Model (Silver/Gold)
 
-The Munzir analytics layer operates exclusively on pre-aggregated, privacy-preserving observation records.
+The ThermoSentinel analytics layer operates exclusively on pre-aggregated, privacy-preserving observation records.
 
 ## 1. Signal Observation Table (`signal_observation`)
 

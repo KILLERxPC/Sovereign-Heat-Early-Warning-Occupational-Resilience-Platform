@@ -1,0 +1,169 @@
+region_id: us_southwest
+region_name: Phoenix & Maricopa Industrial Corridor, USA
+state_name: Arizona
+country_name: United States
+country_code: US
+timezone: America/Phoenix
+default_language: en
+languages: [en, es]
+emergency_number: "911"
+emergency_service_name: Maricopa County EMS / 911 Dispatch
+currency:
+  code: USD
+  symbol: "$"
+  locale: en-US
+economic_defaults:
+  cost_per_lost_workday: 320.0
+  severe_case_medical_cost: 14500.0
+  hourly_inspector_cost: 68.0
+  bus_shift_cost: 620.0
+  trailer_shift_cost: 210.0
+  water_cost_per_liter: 0.14
+  electrolyte_cost_per_sachet: 0.55
+  canopy_monthly_per_worker: 14.0
+  hydration_daily_per_worker: 1.15
+  split_shift_monthly_per_worker: 8.5
+climate_baseline:
+  mean_temp_c: 30.5
+  seasonal_amp_c: 13.5
+  peak_day_of_year: 198
+  base_rh_pct: 26.0
+  base_pm25: 22.0
+  summer_wbgt_fallback: 32.1
+  winter_dust_elevation: 4.0
+map_bounds:
+  lat_min: 33.25
+  lat_max: 33.65
+  lon_min: -112.35
+  lon_max: -111.75
+  center_lat: 33.4484
+  center_lon: -112.0740
+  radius_km_ring: 15.0
+regulatory:
+  authority_short: US OSHA / NIOSH
+  authority_full: Occupational Safety and Health Administration (OSHA) & ADOSH
+  health_authority: Maricopa County Department of Public Health
+  primary_statute: OSHA General Duty Clause Sec. 5(a)(1) & OTM Sec. III Ch. 4 Heat Standard
+  privacy_statute: HIPAA De-Identified Aggregation & OSHA Anti-Retaliation Section 11(c)
+  fhir_profile: us_core
+  midday_break_window: "11:30 - 16:00"
+  wbgt_caution_c: 28.0
+  wbgt_extreme_caution_c: 30.0
+  wbgt_danger_c: 32.0
+  penalty_summary: OSHA serious/willful citation penalties up to USD 16,131–161,323 per violation
+  non_disciplinary_banner: "Aggregate safety data only — protected under OSHA Section 11(c) anti-retaliation rules; never for individual disciplinary action."
+districts:
+  - id: US-PHX-W
+    name: West Valley Logistics & Solar Corridor
+    lat: 33.4350
+    lon: -112.2600
+    population: 480000
+    urban_type: industrial
+    workforce_est: 21000
+    wbgt_risk_factor: 1.14
+    pm25_risk_factor: 1.12
+  - id: US-PHX-S
+    name: South Phoenix Sky Harbor Industrial
+    lat: 33.4100
+    lon: -112.0100
+    population: 390000
+    urban_type: industrial
+    workforce_est: 15000
+    wbgt_risk_factor: 1.10
+    pm25_risk_factor: 1.18
+  - id: US-PHX-N
+    name: North Semiconductor Construction Zone
+    lat: 33.6000
+    lon: -112.1400
+    population: 310000
+    urban_type: development
+    workforce_est: 9000
+    wbgt_risk_factor: 1.05
+    pm25_risk_factor: 1.05
+  - id: US-PHX-M
+    name: Mesa East Residential & Clinic Hub
+    lat: 33.4152
+    lon: -111.8315
+    population: 510000
+    urban_type: worker_residential
+    workforce_est: 5000
+    wbgt_risk_factor: 0.96
+    pm25_risk_factor: 0.95
+sites:
+  - id: SITE-US-01
+    name: West Valley Intermodal Rail & Logistics Park
+    district_id: US-PHX-W
+    lat: 33.4380
+    lon: -112.2480
+    workforce: 2900
+    site_type: outdoor_logistics
+  - id: SITE-US-02
+    name: North Fab Structural Steel Expansion
+    district_id: US-PHX-N
+    lat: 33.6080
+    lon: -112.1320
+    workforce: 3800
+    site_type: outdoor_construction
+  - id: SITE-US-03
+    name: Sky Harbor Apron Concrete Works
+    district_id: US-PHX-S
+    lat: 33.4280
+    lon: -112.0050
+    workforce: 1750
+    site_type: outdoor_construction
+  - id: SITE-US-04
+    name: Buckeye Utility Solar Array Site
+    district_id: US-PHX-W
+    lat: 33.3720
+    lon: -112.3300
+    workforce: 1400
+    site_type: outdoor_industrial
+depots:
+  - depot_id: DEPOT-US-01
+    name: West Valley Municipal Fleet Yard
+    latitude: 33.4450
+    longitude: -112.2050
+    available_cooling_buses: 14
+    available_misting_trailers: 22
+    water_tanker_capacity_tons: 180.0
+  - depot_id: DEPOT-US-02
+    name: Central Phoenix Emergency Staging Yard
+    latitude: 33.4480
+    longitude: -112.0650
+    available_cooling_buses: 16
+    available_misting_trailers: 24
+    water_tanker_capacity_tons: 200.0
+  - depot_id: DEPOT-US-03
+    name: East Mesa Support Depot
+    latitude: 33.4100
+    longitude: -111.8600
+    available_cooling_buses: 10
+    available_misting_trailers: 18
+    water_tanker_capacity_tons: 140.0
+clinic_hubs:
+  - clinic_id: CLINIC-US-MESA
+    name: East Mesa Community Urgent Care
+    district_name: Mesa East Residential & Clinic Hub
+    latitude: 33.4152
+    longitude: -111.8315
+  - clinic_id: CLINIC-US-SOUTH
+    name: South Phoenix Occupational Triage Center
+    district_name: South Phoenix Sky Harbor Industrial
+    latitude: 33.4100
+    longitude: -112.0100
+transit_matrix:
+  SITE-US-01:
+    Mesa East Residential & Clinic Hub: 0.36
+    West Valley Logistics & Solar Corridor: 0.42
+    South Phoenix Sky Harbor Industrial: 0.22
+  SITE-US-02:
+    Mesa East Residential & Clinic Hub: 0.32
+    North Semiconductor Construction Zone: 0.48
+    South Phoenix Sky Harbor Industrial: 0.20
+  SITE-US-03:
+    South Phoenix Sky Harbor Industrial: 0.45
+    Mesa East Residential & Clinic Hub: 0.38
+  SITE-US-04:
+    West Valley Logistics & Solar Corridor: 0.52
+    Mesa East Residential & Clinic Hub: 0.28
+openaq_stations: []

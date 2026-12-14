@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Processing Context
 
-Munzir is a multi-signal population and occupational health surveillance engine designed to detect emergent environmental illness surges, localized communicable clusters, and hazardous occupational exposure spikes with advance lead time.
+ThermoSentinel is a multi-signal population and occupational health surveillance engine designed to detect emergent environmental illness surges, localized communicable clusters, and hazardous occupational exposure spikes with advance lead time.
 
 The system processes **zero direct personal identifiable information (PII)** and operates under a strict **privacy-by-design** and **privacy-by-default** mandate.
 
@@ -48,12 +48,12 @@ Evidence & Cluster Outlines    (Clinical Access 403)     District-Level Aggregat
 
 | # | Identified Privacy Risk | Likelihood | Impact | Technical & Organizational Safeguard | Verification Test |
 |---|---|---|---|---|---|
-| **R1** | **Re-identification via small cell counts** in low-density districts | Medium | High | **Small-Cell Suppression ($k \le 10$):** Suppresses any count between 1 and 10 in outward views. **Complementary Suppression:** Prevents mathematical derivation from marginal sums. | [`test_suppression.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_suppression.py) |
-| **R2** | **Singling out vulnerable workers** in small worksite cohorts | High | High | **Minimum Workforce Threshold ($N \ge 50$):** Worksites with $<50$ workers are entirely masked. Only rates per 1,000 are rendered; raw headcounts prohibited. | [`test_api_rbac_privacy.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_api_rbac_privacy.py) |
-| **R3** | **Inadvertent PII in safety incident narratives** | Medium | Medium | **Automated PII Scrubber:** Regex patterns and entity recognition mask worker names, UAE Civil IDs, passport numbers, phones, and emails before NLP ingestion. | [`test_nlp_classifier.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_nlp_classifier.py) |
-| **R4** | **Employer micro-surveillance & disciplinary misuse** | High | Critical | **Architectural RBAC Lockout:** Employer roles attempting to query clinical syndromic data, other employer sites, or sub-site gangs receive immediate **HTTP 403 Forbidden**. Mandatory statutory banner enforced on all views. | [`test_api_rbac_privacy.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_api_rbac_privacy.py) |
-| **R5** | **Public stigmatization of industrial zones** | Medium | Medium | **OpenDP Laplace Differential Privacy ($\epsilon = 1.0$):** Public portal injects calibrated Laplacian noise, obscuring exact counts while preserving directional trend utility. | [`test_differential_privacy.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_differential_privacy.py) |
-| **R6** | **Unauthorized data access or audit tampering** | Low | High | **Immutable Parquet Audit Trail:** Every view and action query is logged to append-only Gold storage with user identity, role, timestamp, endpoint, and purpose. | [`test_api_views.py`](file:///home/fang/Downloads/Dubai-Hackathon/Munzir/tests/test_api_views.py) |
+| **R1** | **Re-identification via small cell counts** in low-density districts | Medium | High | **Small-Cell Suppression ($k \le 10$):** Suppresses any count between 1 and 10 in outward views. **Complementary Suppression:** Prevents mathematical derivation from marginal sums. | [`test_suppression.py`](../tests/test_suppression.py) |
+| **R2** | **Singling out vulnerable workers** in small worksite cohorts | High | High | **Minimum Workforce Threshold ($N \ge 50$):** Worksites with $<50$ workers are entirely masked. Only rates per 1,000 are rendered; raw headcounts prohibited. | [`test_api_rbac_privacy.py`](../tests/test_api_rbac_privacy.py) |
+| **R3** | **Inadvertent PII in safety incident narratives** | Medium | Medium | **Automated PII Scrubber:** Regex patterns and entity recognition mask worker names, UAE Civil IDs, passport numbers, phones, and emails before NLP ingestion. | [`test_nlp_classifier.py`](../tests/test_nlp_classifier.py) |
+| **R4** | **Employer micro-surveillance & disciplinary misuse** | High | Critical | **Architectural RBAC Lockout:** Employer roles attempting to query clinical syndromic data, other employer sites, or sub-site gangs receive immediate **HTTP 403 Forbidden**. Mandatory statutory banner enforced on all views. | [`test_api_rbac_privacy.py`](../tests/test_api_rbac_privacy.py) |
+| **R5** | **Public stigmatization of industrial zones** | Medium | Medium | **OpenDP Laplace Differential Privacy ($\epsilon = 1.0$):** Public portal injects calibrated Laplacian noise, obscuring exact counts while preserving directional trend utility. | [`test_differential_privacy.py`](../tests/test_differential_privacy.py) |
+| **R6** | **Unauthorized data access or audit tampering** | Low | High | **Immutable Parquet Audit Trail:** Every view and action query is logged to append-only Gold storage with user identity, role, timestamp, endpoint, and purpose. | [`test_api_views.py`](../tests/test_api_views.py) |
 
 ---
 

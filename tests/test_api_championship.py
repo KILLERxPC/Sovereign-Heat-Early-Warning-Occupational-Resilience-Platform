@@ -5,7 +5,7 @@ Renal Biomarkers, Spatio-Temporal Deconvolution, Municipal Dispatch, and Incepti
 
 import pytest
 from fastapi.testclient import TestClient
-from munzir.api.app import app
+from thermosentinel.api.app import app
 
 client = TestClient(app)
 
@@ -88,10 +88,10 @@ def test_api_jais_multilingual_dispatch():
     assert data["passed_fenced_gate"] is True
 
     card = data["card"]
-    assert "منصة مُنذِر" in card["arabic"]
-    assert "MUNZIR EARLY WARNING" in card["english"]
-    assert "منذر پیشگی وارننگ" in card["urdu"]
-    assert "मुन्ज़िर अर्ली वार्निंग" in card["hindi"]
+    assert "منصة ثيرموسينتينل" in card["arabic"]
+    assert "THERMOSENTINEL EARLY WARNING" in card["english"]
+    assert "تھرمو سینٹینیل پیشگی وارننگ" in card["urdu"]
+    assert "थर्मोसेंटिनल अर्ली वार्निंग" in card["hindi"]
     assert "ar" in card["audio_scripts"]
     assert "en" in card["audio_scripts"]
     assert "[ACKNOWLEDGE & START 15M BREAK]" in card["whatsapp_preview"]
@@ -144,7 +144,7 @@ def test_api_index_html_served():
     res = client.get("/")
     assert res.status_code == 200
     assert "text/html" in res.headers.get("content-type", "")
-    assert "MUNZIR" in res.text
+    assert "THERMOSENTINEL" in res.text
 
 
 def test_api_live_telemetry_verification():
@@ -204,8 +204,8 @@ def test_api_grand_jury_dossier_html():
     assert res.status_code == 200
     assert "text/html" in res.headers["content-type"]
     text = res.text
-    assert "Munzir" in text
-    assert "Grand Jury Technical Evaluation Dossier" in text
+    assert "ThermoSentinel" in text
+    assert "Technical Evaluation Dossier" in text
     assert "RUBRIC 1" in text
     assert "ISO 7933:2004" in text
     assert "Bayesian Causal Outbreak De-Mixing" in text
@@ -217,7 +217,7 @@ def test_api_grand_jury_dossier_json():
     res = client.get("/api/v1/copilot/jury-dossier?format=json")
     assert res.status_code == 200
     data = res.json()
-    assert data["platform"].startswith("Munzir")
+    assert data["platform"].startswith("ThermoSentinel")
     assert "headline_metrics" in data
     assert data["headline_metrics"]["architecture_phases_completed"] == 30
     assert len(data["rubric_mapping"]) == 6

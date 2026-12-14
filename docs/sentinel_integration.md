@@ -1,6 +1,6 @@
-# Munzir Sentinel — Hardware Integration & Technical Specification
+# ThermoSentinel Sentinel — Hardware Integration & Technical Specification
 
-> **Component:** Munzir Sentinel On-Site Microclimate Hardware Node (Phase 11)  
+> **Component:** ThermoSentinel Sentinel On-Site Microclimate Hardware Node (Phase 11)  
 > **Hardware:** ESP32 DevKit, DHT22 (Air Temp & RH), DS18B20 (Matte-Black Globe Temp), 3 R-B-G LEDs (Red, Blue, Green), BOOT Button (GPIO 0)  
 > **Firmware:** `hardware/sentinel_node/sentinel_rgb_led_node.ino` (3-LED RGB Edition)  
 > **Security Clearance:** Operational EHS & Field Surveillance  
@@ -10,9 +10,9 @@
 
 ## 1. Architectural Overview
 
-The **Munzir Sentinel** is a shade-mounted IoT microclimate monitoring device engineered to capture true worksite heat strain at the frontline of industrial operations. While satellite reanalysis and regional weather APIs provide macro-scale regional forecasts, worksite ground surfaces (asphalt, concrete, structural steel, marine berths) generate localized microclimate heat islands that coarse models underestimate by **1.5°C to 3.5°C WBGT**.
+The **ThermoSentinel Sentinel** is a shade-mounted IoT microclimate monitoring device engineered to capture true worksite heat strain at the frontline of industrial operations. While satellite reanalysis and regional weather APIs provide macro-scale regional forecasts, worksite ground surfaces (asphalt, concrete, structural steel, marine berths) generate localized microclimate heat islands that coarse models underestimate by **1.5°C to 3.5°C WBGT**.
 
-The Sentinel node bridges this gap by continuously streaming ground-truth environmental observations into Munzir's Bronze lakehouse, receiving back calibrated alert classifications in real-time, and driving on-board visual LED alert states for immediate worker safety awareness.
+The Sentinel node bridges this gap by continuously streaming ground-truth environmental observations into ThermoSentinel's Bronze lakehouse, receiving back calibrated alert classifications in real-time, and driving on-board visual LED alert states for immediate worker safety awareness.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -25,7 +25,7 @@ The Sentinel node bridges this gap by continuously streaming ground-truth enviro
                                     │ HTTP POST (60s cycle)
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│               MUNZIR REST API: /api/v1/sentinel/upload                │
+│               THERMOSENTINEL REST API: /api/v1/sentinel/upload                │
 │   1. Verifies node commission & bounds gating                          │
 │   2. Re-derives WBGT via Stull (2011) psychrometric formulation        │
 │   3. Detects stuck sensors & sequence upload gaps                      │
@@ -82,7 +82,7 @@ Each valid upload generates four standard `SignalObservation` rows written direc
 
 ## 3. Server-Side Micrometeorology & Re-Derivation Physics
 
-To maintain scientific integrity, the central Munzir platform **never blindly trusts edge compute values**. The server independently re-derives natural wet-bulb temperature using Stull's (2011) empirical psychrometric formulation:
+To maintain scientific integrity, the central ThermoSentinel platform **never blindly trusts edge compute values**. The server independently re-derives natural wet-bulb temperature using Stull's (2011) empirical psychrometric formulation:
 
 $$T_w = T_a \cdot \arctan\left(0.151977 \sqrt{RH + 8.313659}\right) + \arctan\left(T_a + RH\right) - \arctan\left(RH - 1.676331\right) + 0.00391838 \cdot RH^{1.5} \cdot \arctan\left(0.023101 \cdot RH\right) - 4.686035$$
 
@@ -96,7 +96,7 @@ $$T_w = T_a \cdot \arctan\left(0.151977 \sqrt{RH + 8.313659}\right) + \arctan\le
 
 ## 4. Commissioning & Geolocation Fallback Hierarchy
 
-Nodes carry **zero GPS hardware and zero stored location coordinates**. Location is assigned once at physical deployment via the Munzir web dashboard:
+Nodes carry **zero GPS hardware and zero stored location coordinates**. Location is assigned once at physical deployment via the ThermoSentinel web dashboard:
 
 1. Safety officer logs in and opens the **Commission Node** dialog.
 2. Selects target worksite (`SITE-JA-01`).

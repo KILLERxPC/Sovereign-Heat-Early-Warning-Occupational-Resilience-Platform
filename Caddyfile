@@ -1,12 +1,12 @@
 {
-    email admin@munzir.ae
+    email admin@thermosentinel.io
 }
 
-munzir-site.duckdns.org, 13.203.154.72.sslip.io {
+{$THERMOSENTINEL_DOMAIN:thermosentinel.local} {
     header Cache-Control "no-cache, no-store, must-revalidate"
-    reverse_proxy munzir:8000
+    reverse_proxy thermosentinel:8000
 }
 
 http://13.203.154.72 {
-    redir https://munzir-site.duckdns.org{uri} permanent
+    redir https://{$THERMOSENTINEL_DOMAIN:thermosentinel.local}{uri} permanent
 }

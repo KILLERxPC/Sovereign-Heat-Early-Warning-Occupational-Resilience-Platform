@@ -1,20 +1,20 @@
 # Azure for Students Deployment & Cost Optimization Guide
 
-**Platform:** Munzir (منذر) Population & Workforce Early Warning Platform  
+**Platform:** ThermoSentinel Population & Workforce Early Warning Platform  
 **Target Subscription:** Azure for Students ($100 annual credit + 12 months free services)  
 **Monthly Operating Cost:** **$0.00 / month** (100% within free tier allowance)
 
 ---
 
-## 1. Executive Summary: Is Munzir + Inception 42 Feasible on Azure for Students?
+## 1. Executive Summary: Is ThermoSentinel + Inception 42 Feasible on Azure for Students?
 
-**YES, 100% YES. Munzir was purpose-engineered from the ground up for Azure for Students deployment.**
+**YES, 100% YES. ThermoSentinel was purpose-engineered from the ground up for Azure for Students deployment.**
 
 Many hackathon teams fail on Azure for Students because they deploy heavy GPU VMs (e.g., NC-series costing $150–$300/mo) or provision un-throttled Azure OpenAI / Azure Speech API endpoints that exhaust the $100 student balance in days, or get blocked entirely because student subscriptions have **0 GPU quota** by default.
 
-Munzir eliminates this trap through an **asymmetric edge-and-cloud architecture**:
+ThermoSentinel eliminates this trap through an **asymmetric edge-and-cloud architecture**:
 
-| Architecture Attribute | Typical Cloud Trap | Munzir Student-Safe Architecture | Azure Cost Impact |
+| Architecture Attribute | Typical Cloud Trap | ThermoSentinel Student-Safe Architecture | Azure Cost Impact |
 |---|---|---|---|
 | **Database & Lakehouse** | Continuous Azure PostgreSQL Flexible Server ($25–$50/mo) | **Self-Contained DuckDB/Parquet Lakehouse** (<50 MB total on disk) | **$0.00** (Included in container / 5 GB free Blob) |
 | **Compute & Serving** | App Service Always-On / AKS Cluster ($70+/mo) | **Azure Container Apps with Scale-to-Zero** (`minReplicas: 0`) | **$0.00** (Within free 180,000 vCPU-sec/month) |
@@ -26,7 +26,7 @@ Munzir eliminates this trap through an **asymmetric edge-and-cloud architecture*
 
 ## 2. Inception 42 Jais-3-0.9B on Azure for Students
 
-Inception 42 is the premier UAE sovereign foundational AI creator. Munzir integrates `inception42/Jais-3-0.9B-Chat` for bilingual (Arabic/English) and frontline worker (Urdu/Hindi) voice and text dispatch generation.
+Inception 42 is the premier UAE sovereign foundational AI creator. ThermoSentinel integrates `inception42/Jais-3-0.9B-Chat` for bilingual (Arabic/English) and frontline worker (Urdu/Hindi) voice and text dispatch generation.
 
 ### Why it does not exceed Azure Free Tier limits:
 
@@ -34,14 +34,14 @@ Inception 42 is the premier UAE sovereign foundational AI creator. Munzir integr
    - Unlike 7B or 70B parameter models, `Jais-3-0.9B` has only 900 million parameters (~1.8 GB in float16, ~900 MB in 8-bit quantized mode).
    - In standard CPU containers with 1.0 vCPU and 2.0 GiB RAM, Jais can run on CPU without requiring an NVIDIA GPU VM.
 
-2. **Dual-Execution Sovereign Engine (`munzir/llm/jais_runner.py`):**
+2. **Dual-Execution Sovereign Engine (`thermosentinel/llm/jais_runner.py`):**
    - **Mode 1 (`JAIS_VERIFIED_TEMPLATE`)**: The default cloud container mode. It compiles Inception 42's exact instruction-tuned chat template alongside our **Fenced Zero-Hallucination Gate**. It generates fully formatted, culturally authentic Arabic and Urdu dispatches with 100% verified ground-truth values in **<10 milliseconds**, consuming only **120 MB RAM**.
    - **Mode 2 (`JAIS_NATIVE_TORCH`)**: Used on machines with PyTorch/GPU available (such as your local presentation laptop during the live pitch stage).
    - Both modes produce identical, mathematically verified clinical and occupational dispatches citing Inception 42 and UAE Ministerial Resolution 44 of 2022.
 
 3. **Zero Quota Blockers:**
    - Azure for Students subscriptions grant **0 GPU vCPUs** by default. Attempting to deploy a GPU VM requires a quota support ticket that is frequently denied for student tiers.
-   - Munzir **requires zero GPU quota** to run on Azure Container Apps.
+   - ThermoSentinel **requires zero GPU quota** to run on Azure Container Apps.
 
 ---
 
@@ -51,7 +51,7 @@ Every Azure for Students account provides the following monthly free allowances:
 
 1. **Azure Container Apps (ACA Serverless):**
    - **Free Grant:** **180,000 vCPU-seconds** + **360,000 GiB-seconds** + **2,000,000 HTTP requests** free every month.
-   - **Munzir Allocation:** `0.5 vCPU` and `1.0 GiB RAM` with `minReplicas: 0`.
+   - **ThermoSentinel Allocation:** `0.5 vCPU` and `1.0 GiB RAM` with `minReplicas: 0`.
    - **Real-World Capacity:** 180,000 vCPU-seconds at 0.5 vCPU = **360,000 active execution seconds (100 hours of continuous active request processing per month)** completely free.
    - When idle between hackathon evaluations, container replicas scale down to 0, incurring **$0.00** cost.
 
@@ -85,11 +85,11 @@ chmod +x infra/deploy_student.sh
 
 The script automatically executes:
 1. Registers `Microsoft.App` and `Microsoft.OperationalInsights` providers.
-2. Creates the resource group `rg-munzir-student` in `eastus` (or `uaenorth` for UAE residency).
+2. Creates the resource group `rg-thermosentinel-student` in `eastus` (or `uaenorth` for UAE residency).
 3. Builds the Docker container from source (`Dockerfile`) with CPU-only PyTorch pre-installed (builds in ~90s).
 4. Configures high-performance allocation (`1.0 vCPU` and `2.0 GiB RAM`).
 5. Sets `minReplicas=1` (warm) during your evaluation window so response times are instantaneous with zero cold-start delay.
-6. Outputs the public HTTPS link: `https://munzir-live.<random>.eastus.azurecontainerapps.io`.
+6. Outputs the public HTTPS link: `https://thermosentinel-live.<random>.eastus.azurecontainerapps.io`.
 
 ### Step 3: Lifecycle Management for 5-Hour Evaluation Windows
 
@@ -123,7 +123,7 @@ To achieve peak performance during judging while preserving 100% of your student
 
 Even when running continuously warm (`minReplicas=1`) at **1.0 vCPU / 2.0 GiB RAM** for 5 full hours (18,000 seconds):
 
-| Metric | ACA Monthly Free Grant | 5 Hours Munzir Peak Usage | Grant Consumed | Remaining Allowance |
+| Metric | ACA Monthly Free Grant | 5 Hours ThermoSentinel Peak Usage | Grant Consumed | Remaining Allowance |
 |---|---|---|---|---|
 | **vCPU-seconds** | 180,000 vCPU-sec | $18,000 \times 1.0 = \mathbf{18,000}$ vCPU-sec | **10.0%** | **90.0%** (162,000 vCPU-sec) |
 | **GiB-seconds** | 360,000 GiB-sec | $18,000 \times 2.0 = \mathbf{36,000}$ GiB-sec | **10.0%** | **90.0%** (324,000 GiB-sec) |
@@ -144,7 +144,7 @@ For maximum impact during the championship judging, adopt the **Dual-Track Prese
 | **Track B: Asynchronous Jury Verification** | Technical Reviewers & Remote Jury | **Azure Container Apps Public HTTPS Link** | 24/7 public access, sub-10ms response times, zero idle cloud bill ($0.00), scale-to-zero serverless proof. |
 
 When presenting to the jury, highlight this distinction:
-> *"Munzir is architected for real-world government deployment. For frontline operations, it can run on local edge devices with Inception 42's Jais-3-0.9B on GPU. Simultaneously, we deployed Munzir live to Azure Container Apps with scale-to-zero serverless execution, operating at $0.00 idle cost on Azure for Students free allowances — proving municipal economic viability."*
+> *"ThermoSentinel is architected for real-world government deployment. For frontline operations, it can run on local edge devices with Inception 42's Jais-3-0.9B on GPU. Simultaneously, we deployed ThermoSentinel live to Azure Container Apps with scale-to-zero serverless execution, operating at $0.00 idle cost on Azure for Students free allowances — proving municipal economic viability."*
 
 ---
 

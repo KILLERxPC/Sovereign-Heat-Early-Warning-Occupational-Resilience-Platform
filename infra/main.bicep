@@ -1,11 +1,11 @@
-// Munzir (منذر) - Infrastructure as Code (Bicep) for Azure for Students
+// ThermoSentinel - Infrastructure as Code (Bicep) for Azure for Students
 // Deploys Serverless Azure Container App with Scale-to-Zero ($0.00 idle cost)
 
 @description('Location for all resources')
 param location string = resourceGroup().location
 
 @description('Prefix for resource names')
-param appPrefix string = 'munzir'
+param appPrefix string = 'thermosentinel'
 
 @description('Container image tag to deploy')
 param containerImage string = 'mcr.microsoft.com/azuredocs/aci-helloworld:latest'
@@ -58,7 +58,7 @@ resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
     template: {
       containers: [
         {
-          name: 'munzir-surveillance-engine'
+          name: 'thermosentinel-surveillance-engine'
           image: containerImage
           resources: {
             cpu: json('0.5')

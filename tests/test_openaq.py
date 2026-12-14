@@ -2,7 +2,7 @@
 
 import tempfile
 from pathlib import Path
-from munzir.ingestion.openaq import OpenAQClient, ingest_openaq_stations
+from thermosentinel.ingestion.openaq import OpenAQClient, ingest_openaq_stations
 
 
 def test_openaq_station_synthesis():

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Munzir (منذر) - Azure for Students Deployment & Lifecycle Controller
+# ThermoSentinel - Azure for Students Deployment & Lifecycle Controller
 # Designed for High-Performance Evaluation (~5 Total Operating Hours, $0.00 Cost)
 # ==============================================================================
 
 set -euo pipefail
 
 # Configuration Defaults (overrideable via environment)
-RESOURCE_GROUP="${RESOURCE_GROUP:-rg-munzir-student}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-rg-thermosentinel-student}"
 LOCATION="${LOCATION:-eastus}" # Recommended: 'eastus' or 'uaenorth' (UAE Central)
-APP_NAME="${APP_NAME:-munzir-live}"
+APP_NAME="${APP_NAME:-thermosentinel-live}"
 CPU_CORES="${CPU_CORES:-1.0}"
 MEMORY_SIZE="${MEMORY_SIZE:-2.0Gi}"
 
@@ -37,7 +37,7 @@ cmd_cost() {
     echo "  - Memory Allowance:    360,000 GiB-seconds / month"
     echo "  - Requests Allowance:  2,000,000 HTTP requests / month"
     echo ""
-    echo "Munzir 5-Hour Consumption (with minReplicas=1 warm instance):"
+    echo "ThermoSentinel 5-Hour Consumption (with minReplicas=1 warm instance):"
     echo "  - vCPU Used:           18,000 vCPU-seconds (10.0% of monthly free grant)"
     echo "  - Memory Used:         36,000 GiB-seconds  (10.0% of monthly free grant)"
     echo "  - Idle Period (sleep): 0 vCPU-seconds      (minReplicas=0, \$0.00 cost)"
@@ -52,7 +52,7 @@ cmd_up() {
     check_az_login
 
     echo "================================================================================"
-    echo "Munzir Early Warning Platform - Azure Deployment"
+    echo "ThermoSentinel Early Warning Platform - Azure Deployment"
     echo "Target Resource Group: ${RESOURCE_GROUP}"
     echo "Location:              ${LOCATION}"
     echo "Container App Name:    ${APP_NAME}"
@@ -69,7 +69,7 @@ cmd_up() {
     az group create --name "${RESOURCE_GROUP}" --location "${LOCATION}" --output none
 
     # 3. Deploy using Azure Container App up (Builds container in cloud)
-    echo "[*] Building and deploying Munzir Container App..."
+    echo "[*] Building and deploying ThermoSentinel Container App..."
     az containerapp up \
         --name "${APP_NAME}" \
         --resource-group "${RESOURCE_GROUP}" \
@@ -94,7 +94,7 @@ cmd_up() {
         --output none
 
     echo "================================================================================"
-    echo "[+] Munzir Successfully Deployed and Warmed on Azure!"
+    echo "[+] ThermoSentinel Successfully Deployed and Warmed on Azure!"
     echo "[+] Public URL: https://${APP_FQDN}"
     echo "[+] Mode: WARM (minReplicas=1, zero cold start, sub-10ms response)"
     echo ""
@@ -130,7 +130,7 @@ cmd_sleep() {
 cmd_status() {
     check_az_login
     echo "================================================================================"
-    echo "Munzir Container Status: ${APP_NAME} (${RESOURCE_GROUP})"
+    echo "ThermoSentinel Container Status: ${APP_NAME} (${RESOURCE_GROUP})"
     echo "================================================================================"
     az containerapp show \
         --name "${APP_NAME}" \

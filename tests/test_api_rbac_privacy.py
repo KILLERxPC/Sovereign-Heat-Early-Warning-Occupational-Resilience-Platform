@@ -1,5 +1,5 @@
 """
-Phase 5 Privacy & RBAC Test Suite for MUNZIR.
+Phase 5 Privacy & RBAC Test Suite for ThermoSentinel.
 Validates strict Entra ID role boundaries and tests the essential Phase 5 exit criteria:
 "logging in as employer_safety cannot reach district clinical data or any sub-site breakdown (tested)."
 """
@@ -7,8 +7,8 @@ Validates strict Entra ID role boundaries and tests the essential Phase 5 exit c
 import pytest
 from fastapi.testclient import TestClient
 
-from munzir.api.app import app
-from munzir.api.rbac import EntraRole
+from thermosentinel.api.app import app
+from thermosentinel.api.rbac import EntraRole
 
 
 @pytest.fixture
@@ -137,7 +137,7 @@ def test_workplace_minimum_group_size_suppression(client):
     """
     If a worksite cohort is small (N < 50), rates must be suppressed.
     """
-    from munzir.api.employer_service import EmployerSafetyService
+    from thermosentinel.api.employer_service import EmployerSafetyService
     svc = EmployerSafetyService()
     # Temporarily simulate a tiny sub-site with 25 workers
     svc.sites_by_id["SITE-TINY"] = {
@@ -187,7 +187,10 @@ def test_surveillance_officer_full_access(client):
     # Map access
     r_map = client.get("/api/v1/map/layers?date=2025-08-20", headers=headers)
     assert r_map.status_code == 200
-    assert len(r_map.json()["features"]) > 10
+    assert len(r_map.json()["features"]) == 8
+    r_map_dubai = client.get("/api/v1/map/layers?region=ae_dubai", headers=headers)
+    assert r_map_dubai.status_code == 200
+    assert len(r_map_dubai.json()["features"]) > 10
 
     # Audit logs
     r_audit = client.get("/api/v1/audit/logs", headers=headers)

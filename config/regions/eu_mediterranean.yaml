@@ -1,0 +1,153 @@
+region_id: eu_mediterranean
+region_name: Andalusia & Mediterranean Corridor, EU
+state_name: Andalusia
+country_name: Spain (EU)
+country_code: ES
+timezone: Europe/Madrid
+default_language: en
+languages: [en, es, fr]
+emergency_number: "112"
+emergency_service_name: Servicio Andaluz 112 / Protección Civil
+currency:
+  code: EUR
+  symbol: "€"
+  locale: en-IE
+economic_defaults:
+  cost_per_lost_workday: 210.0
+  severe_case_medical_cost: 5400.0
+  hourly_inspector_cost: 46.0
+  bus_shift_cost: 430.0
+  trailer_shift_cost: 150.0
+  water_cost_per_liter: 0.11
+  electrolyte_cost_per_sachet: 0.42
+  canopy_monthly_per_worker: 9.5
+  hydration_daily_per_worker: 0.80
+  split_shift_monthly_per_worker: 5.5
+climate_baseline:
+  mean_temp_c: 24.5
+  seasonal_amp_c: 11.5
+  peak_day_of_year: 208
+  base_rh_pct: 44.0
+  base_pm25: 19.0
+  summer_wbgt_fallback: 31.2
+  winter_dust_elevation: 3.0
+map_bounds:
+  lat_min: 37.22
+  lat_max: 37.48
+  lon_min: -6.10
+  lon_max: -5.82
+  center_lat: 37.3891
+  center_lon: -5.9845
+  radius_km_ring: 10.0
+regulatory:
+  authority_short: EU-OSHA / INSST
+  authority_full: European Agency for Safety and Health at Work & Spanish Labour Inspectorate (ITSS)
+  health_authority: Consejería de Salud y Consumo (Andalucía)
+  primary_statute: EU Framework Directive 89/391/EEC & Spanish Royal Decree-Law 4/2023 (Extreme Heat Protocol)
+  privacy_statute: EU GDPR (Regulation 2016/679) Articles 9 & 88 — Aggregate-Only Workplace Surveillance
+  fhir_profile: eu_ehds
+  midday_break_window: "13:00 - 17:00"
+  wbgt_caution_c: 27.5
+  wbgt_extreme_caution_c: 29.5
+  wbgt_danger_c: 31.5
+  penalty_summary: ITSS sanctions from EUR 2,451 to EUR 49,180 for severe OSH violations
+  non_disciplinary_banner: "GDPR Art. 88 Aggregate View — Strictly prohibited for individual employee tracking or disciplinary measures."
+districts:
+  - id: EU-SEV-PORT
+    name: Guadalquivir River Port & Logistics
+    lat: 37.3450
+    lon: -5.9950
+    population: 220000
+    urban_type: industrial
+    workforce_est: 14000
+    wbgt_risk_factor: 1.12
+    pm25_risk_factor: 1.10
+  - id: EU-SEV-IND
+    name: Alcalá Industrial & Manufacturing Belt
+    lat: 37.3380
+    lon: -5.8550
+    population: 195000
+    urban_type: industrial
+    workforce_est: 16500
+    wbgt_risk_factor: 1.15
+    pm25_risk_factor: 1.14
+  - id: EU-SEV-AGRI
+    name: West Agricultural & Solar Basin
+    lat: 37.3900
+    lon: -6.0700
+    population: 160000
+    urban_type: rural
+    workforce_est: 12000
+    wbgt_risk_factor: 1.08
+    pm25_risk_factor: 1.02
+  - id: EU-SEV-MAC
+    name: Macarena Residential & Clinical District
+    lat: 37.4120
+    lon: -5.9800
+    population: 310000
+    urban_type: worker_residential
+    workforce_est: 7500
+    wbgt_risk_factor: 0.96
+    pm25_risk_factor: 0.98
+sites:
+  - id: SITE-EU-01
+    name: Seville Maritime Freight Terminal
+    district_id: EU-SEV-PORT
+    lat: 37.3420
+    lon: -5.9920
+    workforce: 2200
+    site_type: outdoor_logistics
+  - id: SITE-EU-02
+    name: Alcalá Civil Steel & Precast Yard
+    district_id: EU-SEV-IND
+    lat: 37.3360
+    lon: -5.8620
+    workforce: 2800
+    site_type: outdoor_construction
+  - id: SITE-EU-03
+    name: Aljarafe Agro-Solar Field Operations
+    district_id: EU-SEV-AGRI
+    lat: 37.3880
+    lon: -6.0650
+    workforce: 1900
+    site_type: outdoor_industrial
+  - id: SITE-EU-04
+    name: Seville Metro Line Civil Works
+    district_id: EU-SEV-MAC
+    lat: 37.4050
+    lon: -5.9780
+    workforce: 1500
+    site_type: outdoor_construction
+depots:
+  - depot_id: DEPOT-EU-01
+    name: Puerto de Sevilla Civil Resilience Base
+    latitude: 37.3520
+    longitude: -5.9880
+    available_cooling_buses: 12
+    available_misting_trailers: 20
+    water_tanker_capacity_tons: 150.0
+  - depot_id: DEPOT-EU-02
+    name: Alcalá Municipal Logistics Hub
+    latitude: 37.3450
+    longitude: -5.8750
+    available_cooling_buses: 14
+    available_misting_trailers: 24
+    water_tanker_capacity_tons: 180.0
+clinic_hubs:
+  - clinic_id: CLINIC-EU-MAC
+    name: Hospital Universitario Virgen Macarena Triage
+    district_name: Macarena Residential & Clinical District
+    latitude: 37.4120
+    longitude: -5.9800
+transit_matrix:
+  SITE-EU-01:
+    Macarena Residential & Clinical District: 0.45
+    Guadalquivir River Port & Logistics: 0.35
+    Alcalá Industrial & Manufacturing Belt: 0.20
+  SITE-EU-02:
+    Macarena Residential & Clinical District: 0.40
+    Alcalá Industrial & Manufacturing Belt: 0.45
+  SITE-EU-03:
+    West Agricultural & Solar Basin: 0.50
+    Macarena Residential & Clinical District: 0.35
+openaq_stations: []

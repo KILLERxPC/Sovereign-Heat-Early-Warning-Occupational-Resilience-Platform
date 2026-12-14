@@ -1,7 +1,7 @@
-# Munzir (منذر) — Complete Project Guide & Architectural Explainer
+# ThermoSentinel — Complete Project Guide & Architectural Explainer
 
-> **Platform Name:** Munzir (منذر) *(Arabic for "The Warner")*  
-> **Original Code Name:** MUNZIR  
+> **Platform Name:** ThermoSentinel  
+> **Original Code Name:** THERMOSENTINEL  
 > **Domain:** Population & Occupational Health Early-Warning & Climate Resilience  
 > **Target Region:** Dubai & Northern Emirates (UAE) + Tamil Nadu (India)  
 > **Status:** Production-Ready Prototype (25 Phases Complete, 246/246 Passing Tests, ISO 7933 PHS Rational Heat Balance, Hands-Free Two-Way Voice Intercom on GPU, MOHRE Ministerial Policy Studio, DHA NABIDH FHIR CDS Gateway, Safe-Harbor Re-Identification Auditor, Inception 42 Jais Sovereign Copilot, Sentinel Hardware & Executive Command Center UI/UX Integrated)
@@ -9,10 +9,10 @@
 ---
 
 ## Table of Contents
-1. [The Problem: Why Munzir Exists](#1-the-problem-why-munzir-exists)
-2. [What Munzir Does (The Executive Summary)](#2-what-munzir-does-the-executive-summary)
+1. [The Problem: Why ThermoSentinel Exists](#1-the-problem-why-thermosentinel-exists)
+2. [What ThermoSentinel Does (The Executive Summary)](#2-what-thermosentinel-does-the-executive-summary)
 3. [The End-to-End System Architecture](#3-the-end-to-end-system-architecture)
-4. [How the Hardware Works: Munzir Sentinel (Phase 11)](#4-how-the-hardware-works-munzir-sentinel-phase-11)
+4. [How the Hardware Works: ThermoSentinel Sentinel (Phase 11)](#4-how-the-hardware-works-thermosentinel-sentinel-phase-11)
 5. [Microclimate Bias Correction & Time Machine Replay](#5-microclimate-bias-correction--time-machine-replay)
 6. [The What-If Intervention Simulator](#6-the-what-if-intervention-simulator)
 7. [The 5-Layer Detection Stack (L1 to L5)](#7-the-5-layer-detection-stack-l1-to-l5)
@@ -26,7 +26,7 @@
 
 ---
 
-## 1. The Problem: Why Munzir Exists
+## 1. The Problem: Why ThermoSentinel Exists
 
 Across the Gulf Cooperation Council (GCC) and extreme-heat regions, over **6.5 million outdoor industrial workers** (in construction, maritime ports, logistics, oil & gas, and agriculture) face summer wet-bulb globe temperatures exceeding dangerous thresholds ($>32^\circ\text{C}$).
 
@@ -49,7 +49,7 @@ Today, occupational safety and public health authorities operate in **three disc
 ```
 
 ### The Core Solution
-**Munzir (منذر)** bridges these silos. It fuses live physical microclimate hardware, regional meteorological forecasts, clinical syndromic trends, and workplace absence signals into a calibrated, explainable, privacy-preserving early-warning engine.
+**ThermoSentinel** bridges these silos. It fuses live physical microclimate hardware, regional meteorological forecasts, clinical syndromic trends, and workplace absence signals into a calibrated, explainable, privacy-preserving early-warning engine.
 
 It answers five critical questions for a designated public safety officer:
 1. **What is rising?** *(e.g., heat-exhaustion absence, respiratory emergency visits)*
@@ -60,21 +60,21 @@ It answers five critical questions for a designated public safety officer:
 
 ---
 
-## 2. What Munzir Does (The Executive Summary)
+## 2. What ThermoSentinel Does (The Executive Summary)
 
 * **Operational Lead Time:** Delivers **3.4 days advance warning** before peak clinical presentations.
 * **Alert Fatigue Defense:** Reduces false alarms by **76%** compared to traditional threshold alerts (achieving only **0.31 false alarms per site/month**).
 * **Decoy Filtering:** Automatically detects and filters reporting backlog dumps (bulk hospital uploads) as data artefacts without triggering panic.
-* **Measurable Financial ROI:** Saves **3,480+ lost workdays** and avoids **25 severe ICU heat-stroke hospitalizations** per summer season across 50,000 workers. Accounting for AED 199k in modular shade canopies, electrolyte hydration logistics, and shift-staggering overhead, Munzir delivers an **AED 1,364,167 net economic benefit** and a calibrated **8.11:1 Benefit-to-Cost Ratio (BCR)** [90% CI: 3.45x – 19.73x] across 1,000 Monte Carlo draws (alongside a nominal 758:1 triage investigation ratio).
+* **Measurable Financial ROI:** Saves **3,480+ lost workdays** and avoids **25 severe ICU heat-stroke hospitalizations** per summer season across 50,000 workers. Accounting for AED 199k in modular shade canopies, electrolyte hydration logistics, and shift-staggering overhead, ThermoSentinel delivers an **AED 1,364,167 net economic benefit** and a calibrated **8.11:1 Benefit-to-Cost Ratio (BCR)** [90% CI: 3.45x – 19.73x] across 1,000 Monte Carlo draws (alongside a nominal 758:1 triage investigation ratio).
 * **What-If Intervention Simulator:** Deterministically recomputes working hours exposure and projects health outcomes (e.g., cutting extreme heat exposure by 33.3% and averting 60 illnesses [31.9, 99.4]) with a traceable Assumptions Ledger.
-* **Physical Hardware & Bias Correction:** Deploys **Munzir Sentinel**, an ultra-low-cost ESP32 shade node measuring localized black-globe WBGT, with empirical bias correction and transparent `UNVALIDATED-SPATIALLY` bounds for unsensored locations.
+* **Physical Hardware & Bias Correction:** Deploys **ThermoSentinel Sentinel**, an ultra-low-cost ESP32 shade node measuring localized black-globe WBGT, with empirical bias correction and transparent `UNVALIDATED-SPATIALLY` bounds for unsensored locations.
 * **Zero Cloud Cost:** Fully containerized on Azure Container Apps with `minReplicas: 0` (scale-to-zero), consuming **$0.00/month** when idle.
 
 ---
 
 ## 3. The End-to-End System Architecture
 
-Munzir follows the modern cloud-native **Medallion Lakehouse Architecture** (Bronze $\to$ Silver $\to$ Gold):
+ThermoSentinel follows the modern cloud-native **Medallion Lakehouse Architecture** (Bronze $\to$ Silver $\to$ Gold):
 
 ```
                                   ┌────────────────────────────────────────────────────────┐
@@ -140,10 +140,10 @@ Munzir follows the modern cloud-native **Medallion Lakehouse Architecture** (Bro
 
 ---
 
-## 4. How the Hardware Works: Munzir Sentinel (Phase 11)
+## 4. How the Hardware Works: ThermoSentinel Sentinel (Phase 11)
 
 ### 4.1 Physical Construction
-The **Munzir Sentinel** is a shade-mounted device built for simplicity, low cost, and field reliability:
+The **ThermoSentinel Sentinel** is a shade-mounted device built for simplicity, low cost, and field reliability:
 * **Microcontroller:** ESP32 DevKit (2.4 GHz Wi-Fi).
 * **Sensors:**
   * **DHT22 (GPIO 4):** Measures dry-bulb air temperature ($T_a$) and relative humidity ($RH$).
@@ -166,7 +166,7 @@ The **Munzir Sentinel** is a shade-mounted device built for simplicity, low cost
          └─────────┬─────────┘
                    │
                    ▼ (HTTP POST every 60s)
-         Munzir Cloud / Local Server
+         ThermoSentinel Cloud / Local Server
 ```
 
 ### 4.2 The Software–Hardware Communication Loop
@@ -175,7 +175,7 @@ The **Munzir Sentinel** is a shade-mounted device built for simplicity, low cost
 sequenceDiagram
     autonumber
     actor Officer as Safety Officer (Browser)
-    participant Cloud as Munzir Server (FastAPI)
+    participant Cloud as ThermoSentinel Server (FastAPI)
     participant Node as ESP32 Sentinel Node
     actor Worker as Field Worker / Operator
 
@@ -207,7 +207,7 @@ sequenceDiagram
 ```
 
 ### 4.3 Why Server-Side Re-Derivation Matters
-The ESP32 sends raw dry-bulb temperature, relative humidity, and globe temperature. The central Munzir server **does not trust the microcontroller's math**. The server independently recalculates natural wet-bulb temperature ($T_w$) and WBGT using Stull's (2011) micrometeorological formulation:
+The ESP32 sends raw dry-bulb temperature, relative humidity, and globe temperature. The central ThermoSentinel server **does not trust the microcontroller's math**. The server independently recalculates natural wet-bulb temperature ($T_w$) and WBGT using Stull's (2011) micrometeorological formulation:
 
 $$T_w = T_a \cdot \arctan\left(0.151977 \sqrt{RH + 8.313659}\right) + \arctan\left(T_a + RH\right) - \arctan\left(RH - 1.676331\right) + 0.00391838 \cdot RH^{1.5} \cdot \arctan\left(0.023101 \cdot RH\right) - 4.686035$$
 
@@ -232,13 +232,13 @@ Coarse atmospheric models (like Open-Meteo or ERA5) have a grid resolution of 10
 ## 5. Microclimate Bias Correction & Time Machine Replay
 
 ### 5.1 Sentinel Empirical Bias Correction
-Atmospheric reanalysis and satellite weather forecasts (e.g. Open-Meteo) operate on coarse grid cells and cannot resolve local radiant asphalt heat traps. Munzir pairs physical ESP32 Sentinel sensor readings with model predictions to learn an empirical bias correction:
+Atmospheric reanalysis and satellite weather forecasts (e.g. Open-Meteo) operate on coarse grid cells and cannot resolve local radiant asphalt heat traps. ThermoSentinel pairs physical ESP32 Sentinel sensor readings with model predictions to learn an empirical bias correction:
 * **Time-Blocked Cross-Validation:** Uses rolling 24-hour time blocks (never random splits) to eliminate temporal autocorrelation leakage between adjacent hours.
 * **Scientific Honesty on Spatial Transfer:** A single sensor at Jebel Ali Port cannot be claimed to correct microclimates across all of Dubai. Unsensored sites are explicitly labeled **`UNVALIDATED-SPATIALLY`**, their conformal prediction intervals are widened, and no ungrounded error reductions are claimed for them. Multi-sensor Leave-One-Sensor-Out (LOSO) validation is scheduled for the multi-site pilot.
 * **CLI Command:** `make biascorrect` or `make test-biascorrect`.
 
 ### 5.2 Strict As-Of-Date Historical Time Machine Replay
-To eliminate hindsight bias, Munzir includes a rigorous Historical Time Machine replay module:
+To eliminate hindsight bias, ThermoSentinel includes a rigorous Historical Time Machine replay module:
 * **Zero Hindsight Leakage:** The data gateway strictly enforces that on simulated day $D$, no record with observation date or reporting timestamp after $D$ is visible to the feature pipeline.
 * **Realistic Reporting Delays:** Modeled on authentic CDC NSSP batch submission latency distributions (70% D+1, 20% D+2, 10% D+3).
 * **Empirical Ground-Truth Benchmark (2021 Pacific Northwest Heat Dome):** Evaluated against authentic CDC syndromic emergency department records and archived numerical weather models (MMWR Vol. 70, No. 29; DOI: `10.15585/mmwr.mm7029e1`).
@@ -277,7 +277,7 @@ When an alert fires, safety officers need to know which intervention is most eff
 
 ## 7. The 5-Layer Detection Stack (L1 to L5)
 
-Most early-warning platforms use a single black-box model. Munzir uses a **5-layer epidemiological defense stack**:
+Most early-warning platforms use a single black-box model. ThermoSentinel uses a **5-layer epidemiological defense stack**:
 
 ```
 [Incoming Telemetry Stream: Weather, Air Quality, Sentinel Hardware, Clinical Visits, Absence]
@@ -333,7 +333,7 @@ Most early-warning platforms use a single black-box model. Munzir uses a **5-lay
 
 ## 8. Decision Support, Playbooks & RACI Matrix
 
-An alert without an action is noise. Munzir converts every alert into a structured, decision-ready **Evidence Card** in under 2 seconds.
+An alert without an action is noise. ThermoSentinel converts every alert into a structured, decision-ready **Evidence Card** in under 2 seconds.
 
 ### 8.1 Declarative Action Playbooks
 The system stores 7 declarative YAML playbooks grounded in:
@@ -355,7 +355,7 @@ Actions are mathematically constrained never to exceed the evidence tier:
 * **Alert Tier:** Formal field investigation, rapid response team deployment, work stoppage.
 
 ### 8.4 Fenced LLM Narrative Generator
-Munzir includes an optional LLM narrative assistant that translates alert JSON into clinical briefings. To prevent AI hallucinations:
+ThermoSentinel includes an optional LLM narrative assistant that translates alert JSON into clinical briefings. To prevent AI hallucinations:
 1. The LLM only receives structured alert JSON.
 2. An automated **regular-expression number verification gate** inspects the LLM's response.
 3. If the LLM generates any statistic, date, or percentage that does not exist in the source JSON, the text is **immediately discarded**, and the system falls back to a deterministic, vetted template.
@@ -364,7 +364,7 @@ Munzir includes an optional LLM narrative assistant that translates alert JSON i
 
 ## 9. Privacy by Architecture & Responsible AI
 
-Munzir is built from the ground up to comply with **UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (PDPL)** and **GDPR**.
+ThermoSentinel is built from the ground up to comply with **UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection (PDPL)** and **GDPR**.
 
 1. **Zero PII at Ingestion:** All names, national IDs, Emirates IDs, employee badges, phone numbers, and home addresses are scrubbed or rejected at edge ingestion.
 2. **Small-Cell Suppression ($k \le 10$):** Any cell count between 1 and 10 is masked as `<10` to prevent micro-targeting or identity triangulation.
@@ -399,7 +399,7 @@ To demonstrate real-world credibility, Phase 7 & 12 include an interactive resil
 ## 11. Enterprise Interoperability (HL7 FHIR & PSI Drift)
 
 ### 11.1 HL7 FHIR R4 Integration
-Munzir natively exports surveillance observations and alerts into international **HL7 FHIR Release 4** resources for immediate integration with regional health information exchanges:
+ThermoSentinel natively exports surveillance observations and alerts into international **HL7 FHIR Release 4** resources for immediate integration with regional health information exchanges:
 * **DHA NABIDH** (Dubai)
 * **Malaffi** (Abu Dhabi)
 * **CDC NSSP & WHO EIOS**
@@ -407,7 +407,7 @@ Munzir natively exports surveillance observations and alerts into international 
 * CLI command: `make fhir-export` $\to$ exports `fhir_surveillance_bundle.json`.
 
 ### 11.2 Continuous Surveillance Drift Monitoring
-To ensure models remain accurate over changing climate seasons, Munzir tracks the **Population Stability Index (PSI)** on all incoming features:
+To ensure models remain accurate over changing climate seasons, ThermoSentinel tracks the **Population Stability Index (PSI)** on all incoming features:
 $$\text{PSI} = \sum_{i=1}^k \left(\text{Actual}_i - \text{Expected}_i\right) \times \ln\left(\frac{\text{Actual}_i}{\text{Expected}_i}\right)$$
 * $\text{PSI} < 0.10$: Model stable (Nominal operation).
 * $0.10 \le \text{PSI} < 0.25$: Moderate covariate shift (triggers calibration warning).
@@ -424,7 +424,7 @@ Here is what happens from the moment a sensor detects heat to the moment an acti
    * The shade-mounted ESP32 Sentinel node reads DHT22 (Air Temp: $36.2^\circ\text{C}$, RH: $58\%$) and black-globe probe ($44.0^\circ\text{C}$).
    * The node packages the reading into a JSON payload and transmits it via Wi-Fi to `POST /api/v1/sentinel/upload`.
 2. **At Ingestion & Validation (09:30:01 UTC):**
-   * Munzir verifies node commissioning and confirms the reading is within physical bounds.
+   * ThermoSentinel verifies node commissioning and confirms the reading is within physical bounds.
    * Central server re-derives WBGT ($32.4^\circ\text{C}$) using Stull's equation.
    * Generates four `SignalObservation` rows and writes them into Bronze Parquet partitions.
    * Returns `{"level": "Warning", "valid_until": "09:36:00Z"}` to the ESP32.
@@ -498,7 +498,7 @@ make serve
 ## 14. Judge Defense & Frequently Asked Questions (FAQ)
 
 ### Q1: "What is the exact provenance and authenticity of your data?"
-**Answer:** Munzir is powered by **100% authentic public health, federal, and environmental datasets**:
+**Answer:** ThermoSentinel is powered by **100% authentic public health, federal, and environmental datasets**:
 1. **Live Ground-Level Monitors:** Real-time OpenAQ v3 physical stations across Dubai (Business Bay, The Views, Motor City, Barari) authenticated via live API key.
 2. **Live Atmospheric Data:** Open-Meteo ERA5 Reanalysis and Copernicus CAMS hourly forecasts.
 3. **Federal Workplace Severe Injuries:** 100% authentic US Department of Labor OSHA Severe Injury Reports database with genuine NAICS codes, employer classifications, and clinical injury narratives.
@@ -509,21 +509,21 @@ make serve
 
 ### Q2: "How do you prevent alert fatigue so safety officers don't ignore warnings?"
 **Answer:** Through our Layer 2 exposure models and Layer 5 policy rules:
-1. **Exposure Baselines:** Sickness absence always rises in summer; Munzir subtracts the expected heatwave effect and alerts only when excess is unexplained or exceeds safe physical limits.
+1. **Exposure Baselines:** Sickness absence always rises in summer; ThermoSentinel subtracts the expected heatwave effect and alerts only when excess is unexplained or exceeds safe physical limits.
 2. **Multi-Signal Corroboration:** A single spike (e.g. one clinic reporting high cases) is capped at *Watch* and can never trigger a disruptive *Warning* or *Alert* without corroborating signals.
 3. **Decoy Suppression:** Bulk clinic uploads are recognized as reporting backlogs and suppressed.
 *Result:* We bounded false alarms to **0.31 per month**, a **76% reduction** over baseline systems.
 
 ### Q3: "What happens if a hospital or weather API feed drops offline?"
-**Answer:** Munzir is fault-tolerant by construction. Our Data Quality gate continuously monitors source latency and completeness. When a feed drops, the system:
+**Answer:** ThermoSentinel is fault-tolerant by construction. Our Data Quality gate continuously monitors source latency and completeness. When a feed drops, the system:
 1. Expands its conformal prediction uncertainty intervals (e.g. from $\pm 10\%$ to $\pm 25\%$).
 2. Hard-caps the maximum alert level at *Warning*.
 3. Displays a prominent Data Quality warning badge explaining exactly which input is missing, rather than crashing or hallucinating false alerts.
 
 ### Q4: "How does the physical ESP32 Sentinel node get its location without a GPS module?"
-**Answer:** The node carries zero GPS hardware and stores zero location coordinates to maintain simplicity and low cost ($< \$15$). During physical setup, the safety officer opens the **Commission Node** dialog in the Munzir web dashboard and clicks *"Use This Device's Location"* to capture the browser's W3C Geolocation API fix. The server binds the node to the worksite and its H3 Res-7 cell once.
+**Answer:** The node carries zero GPS hardware and stores zero location coordinates to maintain simplicity and low cost ($< \$15$). During physical setup, the safety officer opens the **Commission Node** dialog in the ThermoSentinel web dashboard and clicks *"Use This Device's Location"* to capture the browser's W3C Geolocation API fix. The server binds the node to the worksite and its H3 Res-7 cell once.
 
-### Q5: "How does Munzir prevent employers from using this data to punish workers?"
+### Q5: "How does ThermoSentinel prevent employers from using this data to punish workers?"
 **Answer:** Privacy is enforced in the software architecture:
 * Minimum cohort size $N \ge 50$ workers.
 * Rate-only presentation per 1,000 workers; individual case lists do not exist.
@@ -536,10 +536,10 @@ make serve
 1. **Cost Prohibitive:** $400 \times 50,000 \text{ workers} = \mathbf{\$20,000,000} \text{ upfront}$, plus daily charging docks and massive loss/theft rates in abrasive environments.
 2. **Severe Legal Liability (UAE PDPL):** Under UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection, continuous physiological heart-rate tracking creates immense legal liability for employers and can lead to discriminatory termination.
 3. **Hardware Durability Failure:** Consumer smartwatches cannot withstand sandblasting, structural welding sparks, and concrete dust.
-4. **The Munzir Solution:** A single **$20 Munzir Sentinel shade node** protects an entire cohort of hundreds of workers anonymously at the site level, with zero invasive personal surveillance.
+4. **The ThermoSentinel Solution:** A single **$20 ThermoSentinel Sentinel shade node** protects an entire cohort of hundreds of workers anonymously at the site level, with zero invasive personal surveillance.
 
 ### Q7: "How is this legally enforceable under UAE and GCC labour regulations?"
-**Answer:** Every Munzir alert and Evidence Card maps directly to:
+**Answer:** Every ThermoSentinel alert and Evidence Card maps directly to:
 * **UAE MOHRE Ministerial Resolution No. 44 of 2022** on Occupational Health and Safety (Mandatory Midday Work Break between 12:30 and 15:00).
 * **Federal Decree-Law No. 33 of 2021** regarding the Regulation of Labour Relations (Article 13: Employer Safety Obligations).
 * **Dubai Municipality Code of Construction Safety Practice** (Section 8: Thermal Stress Management).
@@ -556,14 +556,14 @@ Actions are assigned via an automated RACI matrix to named institutional roles (
 **Answer:** No, and claiming to do so would be scientifically dishonest:
 1. Microclimates are localized. An asphalt and steel container yard at Jebel Ali Port has different radiant heating than desert dunes or landscaped parks.
 2. We strictly validate empirical bias correction on-site using time-blocked cross-validation.
-3. For any site without a physical sensor, Munzir explicitly surfaces the **`UNVALIDATED-SPATIALLY`** flag and widens the conformal uncertainty bands.
+3. For any site without a physical sensor, ThermoSentinel explicitly surfaces the **`UNVALIDATED-SPATIALLY`** flag and widens the conformal uncertainty bands.
 4. Multi-sensor Leave-One-Sensor-Out (LOSO) spatial validation is explicitly scheduled for our prospective multi-site pilot.
 
 ---
 
 ## 15. Championship UI/UX Command Center Architecture (Phase 19)
 
-To ensure that 100% of Munzir's underlying mathematical modeling and data engineering are immediately intuitive to international grand juries and ministerial decision-makers, the interface was elevated to an executive-grade Command Center (Palantir Foundry / WHO Hub standard):
+To ensure that 100% of ThermoSentinel's underlying mathematical modeling and data engineering are immediately intuitive to international grand juries and ministerial decision-makers, the interface was elevated to an executive-grade Command Center (Palantir Foundry / WHO Hub standard):
 
 ### 1. Live Telemetry Ribbon & Surveillance Status
 Located directly beneath the header, this glassmorphic ribbon displays real-time health surveillance status across 12 monitoring sites in Dubai, over 28,000 Parquet records in the Silver Lakehouse, 2 active Sentinel ESP32 shade nodes, and live **Inception 42 Jais-3-0.9B** on CUDA GPU.

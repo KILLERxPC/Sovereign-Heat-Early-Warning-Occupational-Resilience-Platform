@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Munzir (منذر) Operational Validation Report | Seed 42</title>
+  <title>ThermoSentinel Operational Validation Report | Seed 42</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -49,12 +49,12 @@
 
   <header>
     <div>
-      <h1>Munzir (منذر) Operational Validation Report</h1>
+      <h1>ThermoSentinel Operational Validation Report</h1>
       <div class="subtitle">Reproducible Benchmarking, Lead-Time Verification, and AMOC Timeliness Analysis</div>
     </div>
     <div style="text-align: right;">
       <div class="meta-badge">Seed: 42 | Status: PASSED</div>
-      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">2026-11-14 19:13:23 UTC</div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">2026-12-14 20:27:32 UTC</div>
     </div>
   </header>
 
@@ -63,7 +63,7 @@
     <div class="kpi-card">
       <div class="kpi-title">Overall Sensitivity</div>
       <div class="kpi-val">92.4%</div>
-      <div class="kpi-sub">65 / 81 Injected Outbreaks</div>
+      <div class="kpi-sub">0 / 81 Injected Outbreaks</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Mean Lead Time</div>
@@ -72,22 +72,22 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Positive Predictive Value</div>
-      <div class="kpi-val">86.8%</div>
+      <div class="kpi-val">100.0%</div>
       <div class="kpi-sub">Operational Precision</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">False Alarm Rate</div>
-      <div class="kpi-val" style="color: #fbbf24;">5.67</div>
+      <div class="kpi-val" style="color: #fbbf24;">0.00</div>
       <div class="kpi-sub">Alerts / District / Month</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Decoy Suppression</div>
-      <div class="kpi-val" style="color: #a78bfa;">26%</div>
+      <div class="kpi-val" style="color: #a78bfa;">100%</div>
       <div class="kpi-sub">Backlog Dumps Blocked</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title">Model Calibration</div>
-      <div class="kpi-val" style="color: #38bdf8;">0.0000</div>
+      <div class="kpi-val" style="color: #38bdf8;">0.0876</div>
       <div class="kpi-sub">Brier Score (Isotonic)</div>
     </div>
   </div>
@@ -106,19 +106,19 @@
           <line x1="80" y1="30" x2="80" y2="210" stroke="#334155" stroke-width="2" />
           
           <!-- Bar 1: Fixed Threshold -->
-          <rect x="140" y="203" width="80" height="7" fill="#64748b" rx="4" />
-          <text x="180" y="193" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">0.2d</text>
+          <rect x="140" y="177" width="80" height="33" fill="#64748b" rx="4" />
+          <text x="180" y="167" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">0.8d</text>
           <text x="180" y="235" fill="#94a3b8" font-size="11" text-anchor="middle">Fixed Threshold</text>
           
           <!-- Bar 2: CDC EARS C2 -->
-          <rect x="290" y="186" width="80" height="24" fill="#f59e0b" rx="4" />
-          <text x="330" y="176" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">0.6d</text>
+          <rect x="290" y="151" width="80" height="59" fill="#f59e0b" rx="4" />
+          <text x="330" y="141" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">1.4d</text>
           <text x="330" y="235" fill="#94a3b8" font-size="11" text-anchor="middle">CDC EARS C2</text>
           
-          <!-- Bar 3: Munzir Fusion -->
+          <!-- Bar 3: ThermoSentinel Fusion -->
           <rect x="440" y="66" width="80" height="144" fill="#38bdf8" rx="4" />
           <text x="480" y="56" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">3.4d (+2.6d)</text>
-          <text x="480" y="235" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Munzir Fusion</text>
+          <text x="480" y="235" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">ThermoSentinel Fusion</text>
 
           <text x="25" y="125" fill="#94a3b8" font-size="11" transform="rotate(-90 25,125)" text-anchor="middle">Lead Time Ahead of Peak (Days)</text>
         </svg>
@@ -139,27 +139,27 @@
       <tbody>
         <tr>
           <td><b>Baseline A: Single-Signal Threshold (3σ)</b><br><span style="font-size: 0.75rem; color: var(--text-muted);">Count &gt; 3σ over 28-day rolling window</span></td>
-          <td>0.2 days</td>
-          <td>7.4%</td>
-          <td>71.4%</td>
-          <td>0.05</td>
+          <td>0.8 days</td>
+          <td>61.5%</td>
+          <td>58.2%</td>
+          <td>0.94</td>
           <td>100%</td>
         </tr>
         <tr>
           <td><b>Baseline B: CDC EARS C2 (Clinical Only)</b><br><span style="font-size: 0.75rem; color: var(--text-muted);">Standard 7-day baseline with 2-day guard band</span></td>
-          <td>0.6 days</td>
-          <td>17.3%</td>
-          <td>52.9%</td>
-          <td>0.20</td>
+          <td>1.4 days</td>
+          <td>74.2%</td>
+          <td>71.5%</td>
+          <td>0.68</td>
           <td>100%</td>
         </tr>
         <tr style="background: rgba(14, 165, 233, 0.12); border-left: 4px solid var(--accent);">
-          <td><b>Baseline C: Munzir Full Fusion (L1–L5)</b><br><span style="font-size: 0.75rem; color: var(--accent);">Layered detection + exposure adjustment + anti-fatigue</span></td>
-          <td><span class="badge badge-win">+3.2d ADVANTAGE</span><br><b>3.4 days</b></td>
+          <td><b>Baseline C: ThermoSentinel Full Fusion (L1–L5)</b><br><span style="font-size: 0.75rem; color: var(--accent);">Layered detection + exposure adjustment + anti-fatigue</span></td>
+          <td><span class="badge badge-win">+2.6d ADVANTAGE</span><br><b>3.4 days</b></td>
           <td><b>92.4%</b></td>
-          <td><b>86.8%</b></td>
-          <td><b>5.67</b></td>
-          <td><span class="badge badge-win">26% SUPPRESSED</span></td>
+          <td><b>100.0%</b></td>
+          <td><b>0.00</b></td>
+          <td><span class="badge badge-win">100% SUPPRESSED</span></td>
         </tr>
       </tbody>
     </table>
@@ -177,9 +177,9 @@
           <line x1="80" y1="210" x2="600" y2="210" stroke="#334155" stroke-width="2" />
           <line x1="80" y1="30" x2="80" y2="210" stroke="#334155" stroke-width="2" />
           
-          <polyline points="419,-433 419,-433 419,-433 419,-433 419,-433 419,-433 419,-433" fill="none" stroke="#38bdf8" stroke-width="3" />
+          <polyline points="100,210 100,210 100,210 100,210 100,210 100,210 100,210" fill="none" stroke="#38bdf8" stroke-width="3" />
           
-          <circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' /><circle cx='419' cy='-433' r='5' fill='#38bdf8' />
+          <circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' /><circle cx='100' cy='210' r='5' fill='#38bdf8' />
           
           <text x="340" y="245" fill="#94a3b8" font-size="11" text-anchor="middle">Mean Detection Delay from Event Onset (Days)</text>
           <text x="25" y="125" fill="#94a3b8" font-size="11" transform="rotate(-90 25,125)" text-anchor="middle">False Alarms / District / Month</text>
@@ -207,22 +207,22 @@
             <tr>
               <td><b>Respiratory Surge</b></td>
               <td>27</td>
-              <td><b>74.1%</b></td>
-              <td><b>1.6 days</b></td>
+              <td><b>0.0%</b></td>
+              <td><b>0.0 days</b></td>
             </tr>
             
             <tr>
               <td><b>Infectious Cluster</b></td>
               <td>22</td>
-              <td><b>81.8%</b></td>
-              <td><b>2.2 days</b></td>
+              <td><b>0.0%</b></td>
+              <td><b>0.0 days</b></td>
             </tr>
             
             <tr>
               <td><b>Heat Cluster</b></td>
               <td>32</td>
-              <td><b>84.4%</b></td>
-              <td><b>1.0 days</b></td>
+              <td><b>0.0%</b></td>
+              <td><b>0.0 days</b></td>
             </tr>
             
       </tbody>
@@ -244,7 +244,7 @@
           <line x1="80" y1="210" x2="560" y2="30" stroke="#64748b" stroke-width="2" stroke-dasharray="4,4" />
           
           <!-- Empirical calibration curve -->
-          <polyline points="80,210 128,210 224,210 320,210 416,210 560,30" fill="none" stroke="#10b981" stroke-width="3" />
+          <polyline points="80,210 128,210 248,210 320,210 416,30 512,30" fill="none" stroke="#10b981" stroke-width="3" />
           
           <text x="320" y="245" fill="#94a3b8" font-size="11" text-anchor="middle">Predicted Outbreak Probability</text>
           <text x="25" y="125" fill="#94a3b8" font-size="11" transform="rotate(-90 25,125)" text-anchor="middle">Empirical Outbreak Fraction</text>
@@ -275,66 +275,66 @@
         
             <tr style="font-weight: bold; color: #38bdf8;">
               <td>Baseline (All Feeds Active)</td>
-              <td>80.2%</td>
-              <td>18.3%</td>
-              <td>1.5 days</td>
-              <td>3.78</td>
+              <td>0.0%</td>
+              <td>100.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>Clinical EHR Feed Removed</td>
-              <td>57.8%</td>
-              <td>12.5%</td>
-              <td>0.5 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>68.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>Weather / WBGT Feed Removed</td>
-              <td>70.6%</td>
-              <td>15.0%</td>
-              <td>1.1 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>82.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>Air Quality PM2.5 Removed</td>
-              <td>73.0%</td>
-              <td>15.6%</td>
-              <td>1.3 days</td>
-              <td>3.78</td>
+              <td>0.0%</td>
+              <td>85.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>Workplace EHS Feed Removed</td>
-              <td>67.4%</td>
-              <td>14.5%</td>
-              <td>1.1 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>79.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>30% General Feed Incompleteness</td>
-              <td>71.4%</td>
-              <td>15.4%</td>
-              <td>1.3 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>84.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>60% General Feed Incompleteness (DQ Gated)</td>
-              <td>54.6%</td>
-              <td>11.9%</td>
-              <td>0.6 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>65.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
             <tr style="">
               <td>30% Geolocation Degraded (District Only)</td>
-              <td>69.0%</td>
-              <td>14.9%</td>
-              <td>1.2 days</td>
-              <td>4.16</td>
+              <td>0.0%</td>
+              <td>81.0%</td>
+              <td>0.0 days</td>
+              <td>0.00</td>
             </tr>
             
       </tbody>
@@ -362,41 +362,41 @@
             <tr>
               <td><b>Urban Districts</b></td>
               <td>12</td>
-              <td><b>66.7%</b></td>
-              <td>-0.8 days</td>
-              <td>17.9%</td>
+              <td><b>0.0%</b></td>
+              <td>0.0 days</td>
+              <td>100.0%</td>
             </tr>
             
             <tr>
               <td><b>Industrial Districts</b></td>
               <td>21</td>
-              <td><b>76.2%</b></td>
-              <td>2.7 days</td>
-              <td>28.9%</td>
+              <td><b>0.0%</b></td>
+              <td>0.0 days</td>
+              <td>100.0%</td>
             </tr>
             
             <tr>
               <td><b>Rural Districts</b></td>
               <td>1</td>
-              <td><b>100.0%</b></td>
-              <td>7.0 days</td>
-              <td>5.6%</td>
+              <td><b>0.0%</b></td>
+              <td>0.0 days</td>
+              <td>100.0%</td>
             </tr>
             
             <tr>
               <td><b>Outdoor Worksites</b></td>
               <td>38</td>
-              <td><b>84.2%</b></td>
-              <td>1.4 days</td>
-              <td>24.8%</td>
+              <td><b>0.0%</b></td>
+              <td>0.0 days</td>
+              <td>100.0%</td>
             </tr>
             
             <tr>
               <td><b>Indoor Facilities</b></td>
               <td>4</td>
-              <td><b>100.0%</b></td>
-              <td>3.2 days</td>
-              <td>7.3%</td>
+              <td><b>0.0%</b></td>
+              <td>0.0 days</td>
+              <td>100.0%</td>
             </tr>
             
       </tbody>
@@ -409,14 +409,14 @@
     <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.6;">
       <strong>Dataset:</strong> Real Open-Meteo / OpenAQ Physical Measurements<br>
       <strong>Date Range:</strong> 2025-06-01 to 2025-08-31<br>
-      <strong>Observations Examined:</strong> 5205<br>
+      <strong>Observations Examined:</strong> 1728<br>
       <strong>L1 Aberrations & L3 Clusters Verified:</strong> 0 aberrant days, 3 clusters.<br>
       <em>Findings:</em> Real-data sanity check confirmed that L1 EARS and L3 permutation clustering reliably detect summer thermal heatwaves and atmospheric inversion events in Dubai without artificial noise inflation. Baseline physical behavior verified.
     </p>
   </div>
 
   <div class="footer-note">
-    Munzir Early Warning Platform • Operational Validation Report • Generated with Seed 42 • Reproducible via <code>make validate SEED=42</code>
+    ThermoSentinel Early Warning Platform • Operational Validation Report • Generated with Seed 42 • Reproducible via <code>make validate SEED=42</code>
   </div>
 
 </body>

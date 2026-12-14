@@ -2,11 +2,11 @@
 Tests for Phase 16: Automated Municipal Cooling Fleet & EMS Pre-Staging Optimizer.
 """
 
-from munzir.decision.dispatch_manifest import (
+from thermosentinel.decision.dispatch_manifest import (
     export_dispatch_fhir_r4_task,
     format_dispatch_markdown_brief,
 )
-from munzir.decision.dispatch_optimizer import (
+from thermosentinel.decision.dispatch_optimizer import (
     DUBAI_MUNICIPAL_DEPOTS,
     DispatchRequest,
     optimize_municipal_dispatch,
@@ -86,7 +86,7 @@ def test_format_dispatch_markdown_brief():
     plan = optimize_municipal_dispatch(req)
     brief = format_dispatch_markdown_brief(plan, req)
 
-    assert "# Dubai Municipality Operational Dispatch Manifest" in brief
+    assert "Dubai & Northern Emirates, UAE — Operational Dispatch Manifest" in brief
     assert "Jebel Ali Port" in brief
     assert "Mobile Cooling Buses" in brief
     assert "MOHRE Ministerial Resolution No. 44 of 2022" in brief
@@ -115,11 +115,11 @@ def test_export_dispatch_fhir_r4_task():
     assert fhir_task["intent"] == "order"
     assert fhir_task["priority"] == "stat"
     assert fhir_task["focus"]["reference"] == "Location/SITE-JA-01"
-    assert fhir_task["requester"]["display"] == "Dubai Health Authority Public Health Surveillance Directorate"
+    assert fhir_task["requester"]["display"] == "Dubai Health Authority (DHA) Public Health Surveillance Directorate"
 
     # Check input parameters
     input_types = [inp["type"]["text"] for inp in fhir_task["input"]]
     assert "cooling-buses-required" in input_types
     assert "potable-water-tons" in input_types
-    assert "dcas-ambulance-standby" in input_types
+    assert "ems-ambulance-standby" in input_types
 

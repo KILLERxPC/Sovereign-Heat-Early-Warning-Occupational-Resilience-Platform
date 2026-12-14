@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated AWS Free Tier Deployment for Munzir Platform in Mumbai (ap-south-1).
+Automated AWS Free Tier Deployment for ThermoSentinel Platform in Mumbai (ap-south-1).
 """
 import os
 import sys
@@ -50,7 +50,7 @@ else:
 print(f"[+] Using VPC: {vpc_id}")
 
 # 2. Security Group
-SG_NAME = "munzir-sg"
+SG_NAME = "thermosentinel-sg"
 print(f"[*] Ensuring Security Group '{SG_NAME}' exists...")
 sg_id = None
 try:
@@ -63,7 +63,7 @@ try:
     else:
         sg_res = ec2.create_security_group(
             GroupName=SG_NAME,
-            Description="Munzir Early Warning System - Ports 80, 8000, 22",
+            Description="ThermoSentinel Early Warning System - Ports 80, 8000, 22",
             VpcId=vpc_id
         )
         sg_id = sg_res["GroupId"]
@@ -72,7 +72,7 @@ try:
         # Authorize ingress
         rules = [
             {"IpProtocol": "tcp", "FromPort": 80, "ToPort": 80, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "HTTP Web"}]},
-            {"IpProtocol": "tcp", "FromPort": 8000, "ToPort": 8000, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "Munzir API & Dashboard"}]},
+            {"IpProtocol": "tcp", "FromPort": 8000, "ToPort": 8000, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "ThermoSentinel API & Dashboard"}]},
             {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "SSH Admin"}]},
         ]
         ec2.authorize_security_group_ingress(GroupId=sg_id, IpPermissions=rules)
@@ -118,8 +118,8 @@ run_args = {
         {
             "ResourceType": "instance",
             "Tags": [
-                {"Key": "Name", "Value": "munzir-platform"},
-                {"Key": "Project", "Value": "Munzir"},
+                {"Key": "Name", "Value": "thermosentinel-platform"},
+                {"Key": "Project", "Value": "ThermoSentinel"},
                 {"Key": "Tier", "Value": "FreeTier"}
             ]
         }
@@ -150,7 +150,7 @@ public_ip = inst_info.get("PublicIpAddress", "Pending")
 public_dns = inst_info.get("PublicDnsName", "")
 
 print("\n" + "="*80)
-print(" MUNZIR (منذر) DEPLOYED SUCCESSFULLY TO AWS MUMBAI (ap-south-1)!")
+print(" THERMOSENTINEL DEPLOYED SUCCESSFULLY TO AWS MUMBAI (ap-south-1)!")
 print("="*80)
 print(f" Region:         {REGION} (Asia Pacific - Mumbai)")
 print(f" Instance ID:    {instance_id}")
@@ -161,7 +161,7 @@ print(f" Live Web URL:   http://{public_ip}")
 print(f" Port 8000 URL:  http://{public_ip}:8000")
 print(f" OpenAQ API:     Live Connected in .env")
 print("="*80)
-print("Note: Cloud-init is currently bootstrapping Docker and starting Munzir in the background.")
+print("Note: Cloud-init is currently bootstrapping Docker and starting ThermoSentinel in the background.")
 print("The website will be accessible at http://" + public_ip + " in approximately 2 to 3 minutes.")
 print("="*80)
 

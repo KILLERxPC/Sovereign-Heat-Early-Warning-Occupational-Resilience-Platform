@@ -1,15 +1,15 @@
 """
-API Integration Tests for MUNZIR Health & Resilience Impact Model Endpoints (Phase 7)
+API Integration Tests for ThermoSentinel Health & Resilience Impact Model Endpoints (Phase 7)
 """
 
 from fastapi.testclient import TestClient
-from munzir.api.app import app
+from thermosentinel.api.app import app
 
 client = TestClient(app)
 
 
 def test_api_get_impact_assumptions():
-    """Verify assumptions registry endpoint with traceable citations."""
+    """Verify assumptions registry endpoint with traceable citations across regions."""
     response = client.get("/api/v1/impact/assumptions", headers={"X-Role": "surveillance_officer"})
     assert response.status_code == 200
     data = response.json()
@@ -17,7 +17,11 @@ def test_api_get_impact_assumptions():
     assert "baseline_heat_illness_rate" in data
     assert "cost_per_lost_workday_aed" in data
     assert data["workforce_size"]["unit"] == "workers"
-    assert "MOHRE" in data["workforce_size"]["source"]
+    assert "International Labour Organization" in data["workforce_size"]["source"] or "ILO" in data["workforce_size"]["source"]
+
+    dubai_resp = client.get("/api/v1/impact/assumptions?region=ae_dubai", headers={"X-Role": "surveillance_officer"})
+    assert dubai_resp.status_code == 200
+    assert "MOHRE" in dubai_resp.json()["workforce_size"]["source"]
 
 
 def test_api_calculate_resilience_impact_default():

@@ -1,4 +1,4 @@
-# Munzir Sentinel — Hardware Wiring Diagram & Pinout (3-LED RGB Edition)
+# ThermoSentinel Sentinel — Hardware Wiring Diagram & Pinout (3-LED RGB Edition)
 
 > **Device:** ESP32 DevKit (30-pin or 38-pin standard)  
 > **Sensors:** DHT22 (Air Temp + Humidity) & DS18B20 (Waterproof Radiant Probe in Matte-Black Box)  

@@ -1,5 +1,5 @@
 /**
- * Munzir Sentinel — On-Site WBGT Microclimate Hardware Node (RGB LED Edition)
+ * ThermoSentinel Sentinel — On-Site WBGT Microclimate Hardware Node (RGB LED Edition)
  * Firmware for ESP32 DevKit + DHT22 + DS18B20 (Black Box) + 3 Separate LEDs (Red, Blue, Green)
  * 
  * ==============================================================================
@@ -38,13 +38,13 @@
 // =============================================================
 // 1. NETWORK & BACKEND CONFIGURATION (EDIT THESE 3 LINES)
 // =============================================================
-#define WIFI_SSID         "MOTO E13"                      // 2.4 GHz Wi-Fi or Phone Hotspot
-#define WIFI_PASSWORD     "1234567890"                  // Wi-Fi password
-#define MUNZIR_API_BASE   "http://192.168.195.27:8000"   // Laptop IP running Munzir backend (MOTO E13 subnet)
+#define WIFI_SSID               "YOUR_WIFI_SSID"                // 2.4 GHz Wi-Fi or Phone Hotspot
+#define WIFI_PASSWORD           "YOUR_WIFI_PASSWORD"            // Wi-Fi password
+#define THERMOSENTINEL_API_BASE "http://192.168.1.100:8000"     // Host IP running ThermoSentinel backend
 
 // Node Parameters
 #define NODE_ID           "SENT-001"
-#define SENTINEL_API_KEY  "munzir_sentinel_secret_2026"
+#define SENTINEL_API_KEY        ""                              // Set to THERMOSENTINEL_SENTINEL_KEY when enabled
 #define UPLOAD_INTERVAL_MS 5000                         // Telemetry sample rate: 5s (responsive live demo)
 
 // =============================================================
@@ -164,7 +164,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   Serial.println("\n==================================================");
-  Serial.println("  Munzir Sentinel — RGY LED Heat Node Initializing");
+  Serial.println("  ThermoSentinel Sentinel — RGY LED Heat Node Initializing");
   Serial.println("==================================================");
 
   // Initialize LED Pins
@@ -298,9 +298,9 @@ void uploadTelemetry() {
   String jsonString;
   serializeJson(doc, jsonString);
 
-  // Send HTTP POST to Munzir Backend
+  // Send HTTP POST to ThermoSentinel Backend
   HTTPClient http;
-  String uploadUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/upload";
+  String uploadUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/upload";
   http.begin(uploadUrl);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Sentinel-Key", SENTINEL_API_KEY);
@@ -325,7 +325,7 @@ void uploadTelemetry() {
       }
       failedUploadsInRow = 0;
       isOfflineMode = false;
-      Serial.println("[Sentinel] Active Tier from Munzir Server: " + currentAlertLevel);
+      Serial.println("[Sentinel] Active Tier from ThermoSentinel Server: " + currentAlertLevel);
     }
   } else {
     Serial.printf("[HTTP Error] Code: %d - Evaluating tier locally on edge node\n", httpCode);
@@ -351,7 +351,7 @@ void sendButtonAck() {
   }
 
   HTTPClient http;
-  String ackUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/ack";
+  String ackUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/ack";
   http.begin(ackUrl);
   http.addHeader("Content-Type", "application/json");
   http.setTimeout(3000);

@@ -9,7 +9,7 @@
 ## 1. Motivation
 - **Purpose:** Capture pre-clinical self-medication trends (over-the-counter sales of oral rehydration salts, antiemetics, antipyretics, and bronchodilators) alongside confirmatory molecular laboratory test positivity rates.
 - **Data Provenance:** Calibrated against authentic national openFDA adverse event reporting baselines and WHO Anatomical Therapeutic Chemical (ATC) drug classification volumes, mapped into district-level retail syndromic sales indices.
-- **Funded by:** Commercial surveillance data sharing agreements / Munzir platform.
+- **Funded by:** Commercial surveillance data sharing agreements / ThermoSentinel platform.
 
 ---
 

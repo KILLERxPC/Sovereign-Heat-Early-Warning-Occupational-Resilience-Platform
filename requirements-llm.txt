@@ -1,0 +1,7 @@
+# Optional Neural LLM Backends (Not Required for Core CPU Operation)
+# Install only if running local HuggingFace/PyTorch or GGUF models instead of
+# the default zero-GPU deterministic template engine or external Ollama server.
+torch>=2.0.0
+transformers>=4.40.0
+# Optional quantized CPU inference:
+# llama-cpp-python>=0.2.80

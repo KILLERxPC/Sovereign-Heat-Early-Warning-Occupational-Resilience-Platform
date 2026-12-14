@@ -1,6 +1,6 @@
-# Munzir Sentinel — Firmware Build & Flash Guide
+# ThermoSentinel Sentinel — Firmware Build & Flash Guide
 
-Follow this guide to build, flash, and commission a Munzir Sentinel on-site WBGT hardware node in under 30 minutes.
+Follow this guide to build, flash, and commission a ThermoSentinel Sentinel on-site WBGT hardware node in under 30 minutes.
 
 ---
 
@@ -26,7 +26,7 @@ Open **Arduino IDE** $\to$ **Tools** $\to$ **Manage Libraries...** and install:
    ```cpp
    #define WIFI_SSID         "Your_WiFi_Name"
    #define WIFI_PASSWORD     "Your_WiFi_Password"
-   #define MUNZIR_API_BASE   "http://192.168.1.100:8000" // Your laptop IP running `make serve`
+   #define THERMOSENTINEL_API_BASE "http://192.168.1.100:8000" // Your host IP running `make serve`
    #define NODE_ID           "SENT-001"
    ```
 5. Click **Upload** (Ctrl + U). If upload gets stuck on `Connecting.......`, press and hold the physical **BOOT** button on the ESP32 until the flashing progress bar begins.
@@ -40,9 +40,9 @@ Open **Arduino IDE** $\to$ **Tools** $\to$ **Manage Libraries...** and install:
 
 ---
 
-## 3. Commissioning the Node in Munzir
+## 3. Commissioning the Node in ThermoSentinel
 
-1. Open your browser to the Munzir Dashboard: `http://localhost:8000`.
+1. Open your browser to the ThermoSentinel Dashboard: `http://localhost:8000`.
 2. Navigate to the **[TOOL] Sentinel Hardware** tab.
 3. Click **[+] Commission New Node**.
 4. Enter `SENT-001` (or matching `NODE_ID` in `config.h`).

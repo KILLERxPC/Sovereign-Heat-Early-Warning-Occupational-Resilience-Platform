@@ -1,4 +1,4 @@
-name: Munzir Early Warning Platform CI
+name: ThermoSentinel Early Warning Platform CI
 
 on:
   push:
@@ -24,16 +24,16 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt httpx
+          pip install -r requirements.txt
 
       - name: Run Responsible AI Governance Scorecard
         run: |
-          python -m munzir governance
+          THERMOSENTINEL_LLM_BACKEND=template python -m thermosentinel governance
 
       - name: Run Test Suites
         run: |
           pytest tests/test_responsible_ai_governance.py -v
-          pytest tests/test_sentinel.py -v
+          THERMOSENTINEL_LLM_BACKEND=template pytest tests/test_sentinel.py -v
           pytest tests/test_interop.py -v
-          pytest tests/test_privacy.py tests/test_suppression.py -v
+          THERMOSENTINEL_LLM_BACKEND=template pytest tests/test_safe_harbor.py tests/test_differential_privacy.py tests/test_suppression.py tests/test_cpu_inference_and_regions.py tests/test_demo_mode.py -v
           pytest tests/ -q

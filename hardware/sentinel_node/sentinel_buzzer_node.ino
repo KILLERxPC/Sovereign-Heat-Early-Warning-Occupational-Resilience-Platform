@@ -1,5 +1,5 @@
 /**
- * Munzir Sentinel — Hardware Node (Buzzer Edition)
+ * ThermoSentinel Sentinel — Hardware Node (Buzzer Edition)
  * Complete standalone sketch for ESP32 DevKit + DHT22 + DS18B20 + Buzzer
  * 
  * Hardware Connections:
@@ -31,13 +31,13 @@
 // =============================================================
 // 1. NETWORK & BACKEND CONFIGURATION (EDIT THESE 3 LINES)
 // =============================================================
-#define WIFI_SSID         "MOTO E13"         // Must be 2.4 GHz Wi-Fi or Phone Hotspot
-#define WIFI_PASSWORD     "1234567890"     // Wi-Fi password
-#define MUNZIR_API_BASE   "http://192.168.149.27:8000" // Your laptop IP running `make serve`
+#define WIFI_SSID               "YOUR_WIFI_SSID"     // Must be 2.4 GHz Wi-Fi or Phone Hotspot
+#define WIFI_PASSWORD           "YOUR_WIFI_PASSWORD" // Wi-Fi password
+#define THERMOSENTINEL_API_BASE "http://192.168.1.100:8000" // Your host IP running `make serve`
 
 // Node & Security Parameters
 #define NODE_ID           "SENT-001"
-#define SENTINEL_API_KEY  "munzir_sentinel_secret_2026"
+#define SENTINEL_API_KEY        "" // Set to THERMOSENTINEL_SENTINEL_KEY when enabled
 #define UPLOAD_INTERVAL_MS 6000    // Telemetry sample rate: 5 seconds (responsive live updates)
 
 // =============================================================
@@ -173,7 +173,7 @@ void ensureWiFiConnected() {
   }
 }
 
-// --- Telemetry Upload to Central Munzir Server ---
+// --- Telemetry Upload to Central ThermoSentinel Server ---
 void uploadTelemetry() {
   ensureWiFiConnected();
 
@@ -255,9 +255,9 @@ void uploadTelemetry() {
   String jsonString;
   serializeJson(doc, jsonString);
 
-  // 3. Transmit HTTP POST to Munzir
+  // 3. Transmit HTTP POST to ThermoSentinel
   HTTPClient http;
-  String uploadUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/upload";
+  String uploadUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/upload";
   http.begin(uploadUrl);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Sentinel-Key", SENTINEL_API_KEY);
@@ -304,7 +304,7 @@ void sendButtonAck() {
   }
 
   HTTPClient http;
-  String ackUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/ack";
+  String ackUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/ack";
   http.begin(ackUrl);
   http.addHeader("Content-Type", "application/json");
   http.setTimeout(3000);
@@ -319,7 +319,7 @@ void sendButtonAck() {
   String jsonPayload;
   serializeJson(doc, jsonPayload);
 
-  Serial.println("[Ack] Sending on-site operator acknowledgement to Munzir...");
+  Serial.println("[Ack] Sending on-site operator acknowledgement to ThermoSentinel...");
   int code = http.POST(jsonPayload);
   if (code == 200) {
     Serial.println("[Ack] Confirmed by central server.");
@@ -337,7 +337,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   Serial.println("\n==========================================");
-  Serial.println("  Munzir Sentinel — Node (Buzzer Edition) ");
+  Serial.println("  ThermoSentinel Sentinel — Node (Buzzer Edition) ");
   Serial.println("==========================================");
 
   // Configure Buzzer Pin

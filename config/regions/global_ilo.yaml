@@ -1,0 +1,170 @@
+region_id: global_ilo
+region_name: Global Multi-Climate Baseline (ILO / ISO 7243)
+state_name: International Reference Network
+country_name: Global (ISO / ILO)
+country_code: INTL
+timezone: UTC
+default_language: en
+languages: [en, es, fr, ar, hi]
+emergency_number: "112"
+emergency_service_name: Regional Emergency Medical Services
+currency:
+  code: USD
+  symbol: "$"
+  locale: en-US
+economic_defaults:
+  cost_per_lost_workday: 240.0
+  severe_case_medical_cost: 6800.0
+  hourly_inspector_cost: 48.0
+  bus_shift_cost: 480.0
+  trailer_shift_cost: 160.0
+  water_cost_per_liter: 0.12
+  electrolyte_cost_per_sachet: 0.45
+  canopy_monthly_per_worker: 10.0
+  hydration_daily_per_worker: 0.85
+  split_shift_monthly_per_worker: 6.0
+climate_baseline:
+  mean_temp_c: 29.0
+  seasonal_amp_c: 9.5
+  peak_day_of_year: 205
+  base_rh_pct: 52.0
+  base_pm25: 28.0
+  summer_wbgt_fallback: 32.6
+  winter_dust_elevation: 6.0
+map_bounds:
+  lat_min: 1.18
+  lat_max: 1.48
+  lon_min: 103.60
+  lon_max: 104.05
+  center_lat: 1.33
+  center_lon: 103.82
+  radius_km_ring: 12.0
+regulatory:
+  authority_short: ILO / ISO 7243
+  authority_full: International Labour Organization & ISO 7243 / 7933 Heat Standards
+  health_authority: Municipal Public Health & Occupational Safety Authority
+  primary_statute: ILO Convention No. 155 & ISO 7243 WBGT Thermal Stress Standard
+  privacy_statute: Aggregate-Only Occupational Health Protection (k-anonymity & Differential Privacy)
+  fhir_profile: hl7_international
+  midday_break_window: "12:00 - 15:00"
+  wbgt_caution_c: 28.0
+  wbgt_extreme_caution_c: 30.0
+  wbgt_danger_c: 32.0
+  penalty_summary: Mandatory hazard abatement & regulatory stop-work compliance
+  non_disciplinary_banner: "Aggregate data — prohibited for individual worker monitoring, wage deductions, or disciplinary decisions."
+districts:
+  - id: GLB-PORT
+    name: Maritime Port & Shipyard Corridor
+    lat: 1.2640
+    lon: 103.6800
+    population: 310000
+    urban_type: industrial
+    workforce_est: 18000
+    wbgt_risk_factor: 1.15
+    pm25_risk_factor: 1.15
+  - id: GLB-LOG
+    name: Eastern Freight & Logistics Zone
+    lat: 1.3350
+    lon: 103.9400
+    population: 280000
+    urban_type: industrial
+    workforce_est: 14000
+    wbgt_risk_factor: 1.08
+    pm25_risk_factor: 1.10
+  - id: GLB-NORTH
+    name: Northern Manufacturing District
+    lat: 1.4300
+    lon: 103.7800
+    population: 340000
+    urban_type: mixed_residential
+    workforce_est: 11000
+    wbgt_risk_factor: 0.98
+    pm25_risk_factor: 1.02
+  - id: GLB-CTRL
+    name: Central Metro Construction Zone
+    lat: 1.2900
+    lon: 103.8500
+    population: 450000
+    urban_type: commercial
+    workforce_est: 7000
+    wbgt_risk_factor: 0.95
+    pm25_risk_factor: 0.96
+sites:
+  - id: SITE-GLB-01
+    name: Deepwater Container Terminal Alpha
+    district_id: GLB-PORT
+    lat: 1.2620
+    lon: 103.6750
+    workforce: 3200
+    site_type: outdoor_logistics
+  - id: SITE-GLB-02
+    name: Heavy Marine Fabrication Yard
+    district_id: GLB-PORT
+    lat: 1.2810
+    lon: 103.6980
+    workforce: 1850
+    site_type: outdoor_industrial
+  - id: SITE-GLB-03
+    name: Intermodal Air Cargo Apron
+    district_id: GLB-LOG
+    lat: 1.3510
+    lon: 103.9620
+    workforce: 2400
+    site_type: outdoor_logistics
+  - id: SITE-GLB-04
+    name: Metro Rail Infrastructure Segment
+    district_id: GLB-CTRL
+    lat: 1.2980
+    lon: 103.8450
+    workforce: 1600
+    site_type: outdoor_construction
+depots:
+  - depot_id: DEPOT-GLB-01
+    name: West Port Emergency Cooling Hub
+    latitude: 1.2790
+    longitude: 103.7050
+    available_cooling_buses: 14
+    available_misting_trailers: 24
+    water_tanker_capacity_tons: 160.0
+  - depot_id: DEPOT-GLB-02
+    name: Central Civic Fleet Depot
+    latitude: 1.3180
+    longitude: 103.8450
+    available_cooling_buses: 16
+    available_misting_trailers: 26
+    water_tanker_capacity_tons: 200.0
+  - depot_id: DEPOT-GLB-03
+    name: East Logistics Resilience Hub
+    latitude: 1.3490
+    longitude: 103.9300
+    available_cooling_buses: 12
+    available_misting_trailers: 20
+    water_tanker_capacity_tons: 150.0
+clinic_hubs:
+  - clinic_id: CLINIC-GLB-NORTH
+    name: Northern Workforce Poly-Clinic
+    district_name: Northern Manufacturing District
+    latitude: 1.4300
+    longitude: 103.7800
+  - clinic_id: CLINIC-GLB-CTRL
+    name: Central Metro Urgent Care
+    district_name: Central Metro Construction Zone
+    latitude: 1.2900
+    longitude: 103.8500
+transit_matrix:
+  SITE-GLB-01:
+    Northern Manufacturing District: 0.42
+    Maritime Port & Shipyard Corridor: 0.35
+    Central Metro Construction Zone: 0.23
+  SITE-GLB-02:
+    Northern Manufacturing District: 0.38
+    Maritime Port & Shipyard Corridor: 0.42
+    Central Metro Construction Zone: 0.20
+  SITE-GLB-03:
+    Eastern Freight & Logistics Zone: 0.48
+    Northern Manufacturing District: 0.32
+    Central Metro Construction Zone: 0.20
+  SITE-GLB-04:
+    Central Metro Construction Zone: 0.55
+    Northern Manufacturing District: 0.25
+openaq_stations: []

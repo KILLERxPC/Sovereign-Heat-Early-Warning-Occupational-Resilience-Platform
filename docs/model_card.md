@@ -1,4 +1,4 @@
-# Model Card: Munzir L4 Multi-Signal Calibrated Fusion Model
+# Model Card: ThermoSentinel L4 Multi-Signal Calibrated Fusion Model
 
 **Model Version:** 1.0.0  
 **Model Date:** November 2026  
@@ -9,7 +9,7 @@
 
 ## 1. Model Overview & Architecture
 
-Munzir L4 is a machine learning fusion classifier that combines multivariate physiological, environmental, occupational, and syndromic telemetry into a calibrated risk score:
+ThermoSentinel L4 is a machine learning fusion classifier that combines multivariate physiological, environmental, occupational, and syndromic telemetry into a calibrated risk score:
 
 $$P(\text{Outbreak Surge in } t + [1..4] \text{ days} \mid \mathbf{X}_{t})$$
 
@@ -63,7 +63,7 @@ $$P(\text{Outbreak Surge in } t + [1..4] \text{ days} \mid \mathbf{X}_{t})$$
 
 Evaluated side-by-side against standard epidemiological surveillance baselines (reproducible via `make validate SEED=42` and verified by 150 automated tests):
 
-| Metric | Baseline A (Fixed $3\sigma$ Threshold) | Baseline B (CDC EARS C2 Clinical) | **Munzir L4 Fusion** |
+| Metric | Baseline A (Fixed $3\sigma$ Threshold) | Baseline B (CDC EARS C2 Clinical) | **ThermoSentinel L4 Fusion** |
 |---|---|---|---|
 | **Mean Lead Time Ahead of Peak** | 0.8 days | 1.4 days | **3.40 days (+2.0d advantage)** |
 | **Detection Sensitivity (Recall)** | 71.2% | 83.5% | **92.4%** |

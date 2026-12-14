@@ -7,10 +7,10 @@ and Evidence Card integration.
 import pytest
 from fastapi.testclient import TestClient
 
-from munzir.ingestion.openfda import OpenFDAClient, ClinicalVulnerabilityEngine
-from munzir.detection.l5_policy import MunzirAlert, AlertSeverity
-from munzir.decision.evidence_card import EvidenceCardGenerator
-from munzir.api.app import app
+from thermosentinel.ingestion.openfda import OpenFDAClient, ClinicalVulnerabilityEngine
+from thermosentinel.detection.l5_policy import ThermoSentinelAlert, AlertSeverity
+from thermosentinel.decision.evidence_card import EvidenceCardGenerator
+from thermosentinel.api.app import app
 
 
 def test_openfda_curated_dataset():
@@ -71,7 +71,7 @@ def test_clinical_vulnerability_engine_respiratory():
 def test_evidence_card_includes_clinical_vulnerability():
     """Verify that generated Evidence Cards contain the openFDA pharmacological profile."""
     generator = EvidenceCardGenerator()
-    alert = MunzirAlert(
+    alert = ThermoSentinelAlert(
         alert_id="ALT-TEST-CLINICAL",
         alert_type="heat_cluster",
         severity=AlertSeverity.WARNING,

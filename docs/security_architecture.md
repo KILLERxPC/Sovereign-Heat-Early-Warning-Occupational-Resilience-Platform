@@ -1,4 +1,4 @@
-# Munzir Enterprise Security & Cloud Reference Architecture
+# ThermoSentinel Enterprise Security & Cloud Reference Architecture
 
 **Document Version:** 1.0  
 **Last Updated:** November 2026  
@@ -9,7 +9,7 @@
 
 ## 1. Cloud Architecture Overview
 
-Munzir is deployed on Microsoft Azure using a cloud-native, serverless, and containerized architecture designed for high availability, zero-trust network boundaries, and automatic scale-to-zero when idle.
+ThermoSentinel is deployed on Microsoft Azure using a cloud-native, serverless, and containerized architecture designed for high availability, zero-trust network boundaries, and automatic scale-to-zero when idle.
 
 ```
                            [External Traffic (HTTPS TLS 1.3)]
@@ -49,7 +49,7 @@ Munzir is deployed on Microsoft Azure using a cloud-native, serverless, and cont
 
 ### 2. Passwordless Managed Identity
 - **System-Assigned Managed Identity:** The Azure Container App and Azure Functions communicate with downstream cloud resources (PostgreSQL Flexible Server, Azure Storage Lakehouse, Key Vault) using Azure AD Managed Identities.
-- **No Database Passwords in Transit:** Authentication between the application container and PostgreSQL uses Azure AD access tokens generated on-the-fly (`munzir-app@tenant`).
+- **No Database Passwords in Transit:** Authentication between the application container and PostgreSQL uses Azure AD access tokens generated on-the-fly (`thermosentinel-app@tenant`).
 
 ---
 
@@ -62,7 +62,7 @@ Munzir is deployed on Microsoft Azure using a cloud-native, serverless, and cont
 
 ### 4. Least-Privilege Entra ID Role-Based Access Control (RBAC)
 
-Munzir maps user identity tokens directly to discrete Entra ID Application Roles:
+ThermoSentinel maps user identity tokens directly to discrete Entra ID Application Roles:
 
 | Entra ID App Role | Permitted Operational Scope | Prohibited Actions (Enforced at API Gateway) |
 |---|---|---|

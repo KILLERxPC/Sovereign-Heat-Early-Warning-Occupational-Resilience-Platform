@@ -1,5 +1,5 @@
 """
-Unit & Integration Tests for Munzir (منذر) Interoperability Module (Phase 9).
+Unit & Integration Tests for ThermoSentinel Interoperability Module (Phase 9).
 Tests HL7 FHIR R4 Surveillance Adapter, SFTP/CSV batch drop with PII rejection,
 and Population Stability Index (PSI) model drift monitoring.
 """
@@ -9,17 +9,17 @@ import pytest
 import numpy as np
 from fastapi.testclient import TestClient
 
-from munzir.detection.l5_policy import MunzirAlert, AlertSeverity
-from munzir.models.canonical import SignalObservation
-from munzir.interop.fhir_adapter import FHIRSurveillanceAdapter
-from munzir.interop.sftp_csv import SFTPCSVAdapter
-from munzir.interop.drift_monitor import ModelDriftMonitor, DriftReport
-from munzir.api.app import app
+from thermosentinel.detection.l5_policy import ThermoSentinelAlert, AlertSeverity
+from thermosentinel.models.canonical import SignalObservation
+from thermosentinel.interop.fhir_adapter import FHIRSurveillanceAdapter
+from thermosentinel.interop.sftp_csv import SFTPCSVAdapter
+from thermosentinel.interop.drift_monitor import ModelDriftMonitor, DriftReport
+from thermosentinel.api.app import app
 
 
 @pytest.fixture
-def sample_alert() -> MunzirAlert:
-    return MunzirAlert(
+def sample_alert() -> ThermoSentinelAlert:
+    return ThermoSentinelAlert(
         alert_id="ALT-TST001",
         alert_type="heat_cluster",
         severity=AlertSeverity.WARNING,

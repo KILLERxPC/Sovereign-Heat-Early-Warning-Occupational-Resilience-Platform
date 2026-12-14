@@ -10,18 +10,18 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from munzir.api.app import app
-from munzir.cli.main import cmd_timemachine
-from munzir.timemachine.config import load_sources_config
-from munzir.timemachine.data_loader import (
+from thermosentinel.api.app import app
+from thermosentinel.cli.main import cmd_timemachine
+from thermosentinel.timemachine.config import load_sources_config
+from thermosentinel.timemachine.data_loader import (
     get_data_as_of,
     generate_reported_vintages,
     LeakageError,
     AsOfSnapshot,
 )
-from munzir.timemachine.detector import TimeMachineDetector
-from munzir.timemachine.engine import TimeMachineEngine
-from munzir.timemachine.metrics import compute_replay_metrics
+from thermosentinel.timemachine.detector import TimeMachineDetector
+from thermosentinel.timemachine.engine import TimeMachineEngine
+from thermosentinel.timemachine.metrics import compute_replay_metrics
 
 
 def test_sources_configuration_integrity():
@@ -100,7 +100,7 @@ def test_reporting_delay_distribution_conservation():
 def test_timemachine_replay_execution_and_timeliness():
     """
     Executes end-to-end historical replay on PNW 2021 Heat Dome.
-    Verifies that Munzir achieves earlier lead time than static threshold.
+    Verifies that ThermoSentinel achieves earlier lead time than static threshold.
     """
     engine = TimeMachineEngine("pnw_2021")
     results, metrics = engine.run_replay()
@@ -113,8 +113,8 @@ def test_timemachine_replay_execution_and_timeliness():
     assert metrics.lead_time_vs_peak_days >= 3.0, (
         f"Expected at least 3.0 days lead time vs peak, got {metrics.lead_time_vs_peak_days}"
     )
-    assert metrics.first_munzir_alert_date < metrics.first_threshold_alert_date, (
-        "Munzir must alert earlier than the static 35°C temperature threshold"
+    assert metrics.first_thermosentinel_alert_date < metrics.first_threshold_alert_date, (
+        "ThermoSentinel must alert earlier than the static 35°C temperature threshold"
     )
     assert metrics.lead_time_vs_threshold_days >= 1.0
 
@@ -168,6 +168,6 @@ def test_timemachine_cli_execution(tmp_path):
     assert json_out.exists()
     assert html_out.exists()
     content = html_out.read_text(encoding="utf-8")
-    assert "Munzir Time Machine Replay" in content
+    assert "ThermoSentinel Time Machine Replay" in content
     assert "SINGLE CASE STUDY DISCLOSURE" in content
 

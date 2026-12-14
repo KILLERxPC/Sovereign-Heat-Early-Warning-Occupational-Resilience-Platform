@@ -1,0 +1,282 @@
+region_id: ae_dubai
+region_name: Dubai & Northern Emirates, UAE
+state_name: Dubai
+country_name: United Arab Emirates
+country_code: AE
+timezone: Asia/Dubai
+default_language: en
+languages: [en, ar, ur, hi, ml]
+emergency_number: "998"
+emergency_service_name: Dubai Corporation for Ambulance Services (DCAS)
+currency:
+  code: AED
+  symbol: "AED "
+  locale: en-AE
+economic_defaults:
+  cost_per_lost_workday: 450.0
+  severe_case_medical_cost: 12000.0
+  hourly_inspector_cost: 120.0
+  bus_shift_cost: 1200.0
+  trailer_shift_cost: 400.0
+  water_cost_per_liter: 0.25
+  electrolyte_cost_per_sachet: 1.50
+  canopy_monthly_per_worker: 30.0
+  hydration_daily_per_worker: 2.50
+  split_shift_monthly_per_worker: 15.0
+climate_baseline:
+  mean_temp_c: 28.5
+  seasonal_amp_c: 12.0
+  peak_day_of_year: 200
+  base_rh_pct: 52.0
+  base_pm25: 38.0
+  summer_wbgt_fallback: 33.4
+  winter_dust_elevation: 14.0
+map_bounds:
+  lat_min: 24.75
+  lat_max: 25.35
+  lon_min: 54.90
+  lon_max: 56.20
+  center_lat: 25.08
+  center_lon: 55.20
+  radius_km_ring: 15.0
+regulatory:
+  authority_short: MOHRE / DHA
+  authority_full: Ministry of Human Resources and Emiratisation (MOHRE) & Dubai Municipality
+  health_authority: Dubai Health Authority (DHA) Public Health Surveillance Directorate
+  primary_statute: UAE MOHRE Ministerial Resolution No. 44 of 2022 (Midday Work Ban 12:30 - 15:00)
+  privacy_statute: UAE Federal Decree-Law No. 33 of 2021 (Art. 13) & Decree-Law No. 45 of 2021 (PDPL)
+  fhir_profile: dha_nabidh
+  midday_break_window: "12:30 - 15:00"
+  wbgt_caution_c: 28.0
+  wbgt_extreme_caution_c: 30.0
+  wbgt_danger_c: 32.0
+  penalty_summary: Fines of AED 5,000 per violating worker up to AED 50,000 per employer
+  non_disciplinary_banner: "Aggregate data — not for individual employment or disciplinary decisions."
+districts:
+  - id: DXB-JA
+    name: Jebel Ali Industrial
+    lat: 24.9857
+    lon: 55.0272
+    population: 380000
+    urban_type: industrial
+    workforce_est: 18000
+    wbgt_risk_factor: 1.10
+    pm25_risk_factor: 1.15
+  - id: DXB-AQ
+    name: Al Quoz Industrial
+    lat: 25.1328
+    lon: 55.2341
+    population: 310000
+    urban_type: industrial
+    workforce_est: 22000
+    wbgt_risk_factor: 1.15
+    pm25_risk_factor: 1.25
+  - id: DXB-DS
+    name: Dubai South (Expo City)
+    lat: 24.8967
+    lon: 55.1583
+    population: 220000
+    urban_type: development
+    workforce_est: 8000
+    wbgt_risk_factor: 1.05
+    pm25_risk_factor: 1.05
+  - id: DXB-BB
+    name: Business Bay & Downtown
+    lat: 25.1867
+    lon: 55.2744
+    population: 410000
+    urban_type: commercial
+    workforce_est: 4000
+    wbgt_risk_factor: 0.90
+    pm25_risk_factor: 0.95
+  - id: DXB-DR
+    name: Deira Central
+    lat: 25.2697
+    lon: 55.3129
+    population: 520000
+    urban_type: dense_urban
+    workforce_est: 6000
+    wbgt_risk_factor: 0.95
+    pm25_risk_factor: 1.05
+  - id: DXB-BD
+    name: Bur Dubai Historical
+    lat: 25.2532
+    lon: 55.2974
+    population: 460000
+    urban_type: dense_urban
+    workforce_est: 4000
+    wbgt_risk_factor: 0.94
+    pm25_risk_factor: 1.02
+  - id: DXB-RK
+    name: Ras Al Khor Industrial
+    lat: 25.1764
+    lon: 55.3482
+    population: 190000
+    urban_type: industrial
+    workforce_est: 6000
+    wbgt_risk_factor: 1.08
+    pm25_risk_factor: 1.12
+  - id: DXB-AB
+    name: Al Barsha & Al Sufouh
+    lat: 25.1054
+    lon: 55.1973
+    population: 280000
+    urban_type: mixed_residential
+    workforce_est: 3000
+    wbgt_risk_factor: 0.95
+    pm25_risk_factor: 0.98
+  - id: DXB-MU
+    name: Muhaisnah Workforce City
+    lat: 25.2811
+    lon: 55.4011
+    population: 340000
+    urban_type: worker_residential
+    workforce_est: 5000
+    wbgt_risk_factor: 1.00
+    pm25_risk_factor: 1.04
+  - id: DXB-HT
+    name: Hatta Mountain District
+    lat: 24.8153
+    lon: 56.1287
+    population: 45000
+    urban_type: rural
+    workforce_est: 1500
+    wbgt_risk_factor: 0.92
+    pm25_risk_factor: 0.85
+sites:
+  - id: SITE-JA-01
+    name: Jebel Ali Deepwater Port Terminal
+    district_id: DXB-JA
+    lat: 24.9920
+    lon: 55.0410
+    workforce: 3200
+    site_type: outdoor_logistics
+  - id: SITE-JA-02
+    name: Jebel Ali Heavy Fabrication Yard
+    district_id: DXB-JA
+    lat: 24.9780
+    lon: 55.0150
+    workforce: 1400
+    site_type: outdoor_industrial
+  - id: SITE-AQ-01
+    name: Al Quoz Structural Steel Yard
+    district_id: DXB-AQ
+    lat: 25.1380
+    lon: 55.2390
+    workforce: 1850
+    site_type: outdoor_construction
+  - id: SITE-AQ-02
+    name: Al Quoz Food Processing & Central Canteen
+    district_id: DXB-AQ
+    lat: 25.1290
+    lon: 55.2280
+    workforce: 950
+    site_type: indoor_food_processing
+  - id: SITE-DS-01
+    name: Dubai South Infrastructure Mega-Site
+    district_id: DXB-DS
+    lat: 24.8910
+    lon: 55.1620
+    workforce: 4200
+    site_type: outdoor_construction
+  - id: SITE-DS-02
+    name: Aviation Cargo Logistics Hub
+    district_id: DXB-DS
+    lat: 24.9040
+    lon: 55.1510
+    workforce: 1600
+    site_type: outdoor_logistics
+  - id: SITE-RK-01
+    name: Ras Al Khor Fleet Maintenance Depot
+    district_id: DXB-RK
+    lat: 25.1790
+    lon: 55.3520
+    workforce: 800
+    site_type: outdoor_transport
+  - id: SITE-BB-01
+    name: Business Bay Commercial Tower Complex
+    district_id: DXB-BB
+    lat: 25.1840
+    lon: 55.2710
+    workforce: 2600
+    site_type: indoor_office
+  - id: SITE-DR-01
+    name: Deira Central Medical Complex
+    district_id: DXB-DR
+    lat: 25.2670
+    lon: 55.3180
+    workforce: 1100
+    site_type: hospital
+depots:
+  - depot_id: DEPOT-JA-01
+    name: Jebel Ali Municipal Operations Yard
+    latitude: 25.0080
+    longitude: 55.1120
+    available_cooling_buses: 12
+    available_misting_trailers: 20
+    water_tanker_capacity_tons: 150.0
+  - depot_id: DEPOT-AQ-01
+    name: Al Quoz Central Fleet Depot
+    latitude: 25.1480
+    longitude: 55.2420
+    available_cooling_buses: 15
+    available_misting_trailers: 25
+    water_tanker_capacity_tons: 200.0
+  - depot_id: DEPOT-WAR-01
+    name: Al Warsan Regional Emergency Hub
+    latitude: 25.1610
+    longitude: 55.4020
+    available_cooling_buses: 18
+    available_misting_trailers: 30
+    water_tanker_capacity_tons: 250.0
+clinic_hubs:
+  - clinic_id: CLINIC-DXB-MU
+    name: Muhaisnah Workforce Primary Health Hub
+    district_name: Muhaisnah
+    latitude: 25.2811
+    longitude: 55.4011
+  - clinic_id: CLINIC-DXB-DR
+    name: Deira Central Emergency Clinic
+    district_name: Deira
+    latitude: 25.2697
+    longitude: 55.3129
+transit_matrix:
+  SITE-JA-01:
+    Jebel Ali: 0.40
+    Muhaisnah: 0.35
+    Deira: 0.15
+    Bur Dubai: 0.10
+  SITE-AQ-01:
+    Al Quoz: 0.45
+    Muhaisnah: 0.30
+    Deira: 0.15
+    Bur Dubai: 0.10
+  SITE-DS-01:
+    Dubai South: 0.50
+    Jebel Ali: 0.30
+    Muhaisnah: 0.20
+  SITE-RK-01:
+    Ras Al Khor: 0.35
+    Deira: 0.35
+    Muhaisnah: 0.30
+openaq_stations:
+  - location_id: 2178300
+    name: Dubai - Business Bay (DM)
+    lat: 25.1852
+    lon: 55.2747
+    pm25_sensor_id: 12237145
+  - location_id: 2178302
+    name: Dubai - The Views / Jebel Ali Corridor
+    lat: 25.0913
+    lon: 55.1712
+    pm25_sensor_id: 12237152
+  - location_id: 3042886
+    name: Dubai - Motor City / Industrial South
+    lat: 25.0484
+    lon: 55.2367
+    pm25_sensor_id: 12242345
+  - location_id: 2872503
+    name: Dubai - Al Barari / Ras Al Khor
+    lat: 25.1288
+    lon: 55.3249
+    pm25_sensor_id: 12239801

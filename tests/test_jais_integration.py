@@ -2,9 +2,9 @@
 Tests for Phase 17: Inception 42 Jais-3-0.9B & Multilingual Frontline Dispatch Engine.
 """
 
-from munzir.llm.fenced_validator import FencedHallucinationGate
-from munzir.llm.jais_runner import JaisInferenceRunner
-from munzir.llm.multilingual_dispatch import generate_multilingual_dispatch
+from thermosentinel.llm.fenced_validator import FencedHallucinationGate
+from thermosentinel.llm.jais_runner import JaisInferenceRunner
+from thermosentinel.llm.multilingual_dispatch import generate_multilingual_dispatch
 
 
 def test_fenced_hallucination_gate_valid():
@@ -78,11 +78,11 @@ def test_multilingual_dispatch_four_languages():
     card = generate_multilingual_dispatch(alert_dict)
 
     # Check language contents
-    assert "منصة مُنذِر" in card.arabic_text
-    assert "MUNZIR EARLY WARNING" in card.english_text
-    assert "منذر پیشگی وارننگ" in card.urdu_text
-    assert "मुन्ज़िर अर्ली वार्निंग" in card.hindi_text
-    assert "മുൻസിർ" in card.malayalam_text
+    assert "منصة ثيرموسينتينل" in card.arabic_text
+    assert "THERMOSENTINEL EARLY WARNING" in card.english_text
+    assert "تھرمو سینٹینیل پیشگی وارننگ" in card.urdu_text
+    assert "थर्मोसेंटिनल अर्ली वार्निंग" in card.hindi_text
+    assert "തെർമോസെന്റിനൽ" in card.malayalam_text
 
     # Check audio TTS scripts
     assert "ar" in card.audio_tts_scripts
@@ -92,6 +92,6 @@ def test_multilingual_dispatch_four_languages():
     assert "ml" in card.audio_tts_scripts
 
     # Check WhatsApp preview
-    assert "MUNZIR DISPATCH" in card.whatsapp_preview_markdown
+    assert "THERMOSENTINEL DISPATCH" in card.whatsapp_preview_markdown
     assert "[ACKNOWLEDGE & START 15M BREAK]" in card.whatsapp_preview_markdown
 

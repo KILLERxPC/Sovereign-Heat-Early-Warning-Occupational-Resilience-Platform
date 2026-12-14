@@ -1,4 +1,4 @@
-# Munzir Time Machine — Strict As-Of-Date Historical Replay
+# ThermoSentinel Time Machine — Strict As-Of-Date Historical Replay
 
 > **Component:** Historical Time Machine Replay Engine (Phase 12)  
 > **Challenge Alignment:** Hackathon Criterion 5 (Operational Validation & Timeliness)  
@@ -16,7 +16,7 @@ In real-world public health surveillance:
 1. **Weather Forecasts are imperfect:** Forecasters on day D only have access to numerical weather predictions generated at that time, not post-hoc reanalyses (e.g. ERA5) assimilated weeks later.
 2. **Clinical Records have reporting delays:** When workers collapse on day D, emergency departments submit syndromic encounter batches over the following 24 to 72 hours. On day D, day D's true presentations are **0% reported**.
 
-The **Munzir Time Machine** provides a rigorous, day-by-day replay harness that enforces strict as-of-date evaluation, proving platform lead-time and operational value under authentic latency constraints.
+The **ThermoSentinel Time Machine** provides a rigorous, day-by-day replay harness that enforces strict as-of-date evaluation, proving platform lead-time and operational value under authentic latency constraints.
 
 ---
 
@@ -53,7 +53,7 @@ snapshot = get_data_as_of(as_of_date="2021-06-26", event_id="pnw_2021")
 
 Evaluated side-by-side against a standard static threshold comparator ($T_{max} \ge 35.0^\circ\text{C}$ or $\text{WBGT} \ge 30.0^\circ\text{C}$):
 
-| Metric | Standard Static Threshold (35°C) | Munzir Multi-Signal Fusion (L1–L5) | Operational Advantage |
+| Metric | Standard Static Threshold (35°C) | ThermoSentinel Multi-Signal Fusion (L1–L5) | Operational Advantage |
 | :--- | :--- | :--- | :--- |
 | **First Warning Alert Date** | 2021-06-26 | **2021-06-23** | **+3.0 Days Earlier** |
 | **Lead Time Ahead of Peak** | +2.0 Days (June 28 Peak) | **+5.0 Days (June 28 Peak)** | **+3.0 Days Advance Warning** |
@@ -71,31 +71,31 @@ Evaluated side-by-side against a standard static threshold comparator ($T_{max} 
 ```
 May 01 - Jun 22  [Quiet Spring Baseline]
                  • Mean visits: 9.3 ED visits / day (Range: 2 - 18)
-                 • Munzir Alert: NONE (Normal baseline operations)
+                 • ThermoSentinel Alert: NONE (Normal baseline operations)
                  • Static Threshold: NORMAL
 
 Jun 23, 2021     [Advance Meteorological Incursion Detected]
                  • Observed Temp: 25.2°C (Mild today) | 48h WBGT Forecast: 32.4°C (Extreme heat incoming)
-                 • Munzir Alert: [Warning] PREVENTIVE WARNING (calibrated risk: 67%)
+                 • ThermoSentinel Alert: [Warning] PREVENTIVE WARNING (calibrated risk: 67%)
                  • Action Protocol: Issue Proactive Heat Strain Advisory; stage shaded rest areas
                  • Static Threshold: NORMAL (Fails to alert because today is 25.2°C)
 
 Jun 25, 2021     [Heat Dome Onset — First Visible Clinical Uptick]
                  • Observed Temp: 30.0°C | WBGT: 28.1°C | 48h Forecast: 34.8°C
                  • Cumulative reported visits: 71
-                 • Munzir Alert: [Warning] PREVENTIVE WARNING MAINTAINED
+                 • ThermoSentinel Alert: [Warning] PREVENTIVE WARNING MAINTAINED
                  • Static Threshold: NORMAL (Still below 35°C threshold)
 
 Jun 26, 2021     [Severe Heat Wave Surge]
                  • Observed Temp: 37.1°C (98.8°F) | WBGT: 32.4°C | 48h Forecast: 34.8°C
                  • Cumulative reported visits: 251
-                 • Munzir Alert: [ALERT] CRITICAL ALERT (calibrated risk: 98%, 90% CI: [90%, 100%])
-                 • Static Threshold: ALERT ACTIVE (Triggers 3 days later than Munzir)
+                 • ThermoSentinel Alert: [ALERT] CRITICAL ALERT (calibrated risk: 98%, 90% CI: [90%, 100%])
+                 • Static Threshold: ALERT ACTIVE (Triggers 3 days later than ThermoSentinel)
 
 Jun 28, 2021     [[CHAMPIONSHIP] HISTORIC OBSERVED PEAK]
                  • Observed Temp: 42.4°C (108.3°F Seattle all-time record) | WBGT: 34.8°C
                  • Clinical Visits Today: 1,038 ED Visits in a Single Day (CDC NSSP Peak)
-                 • Munzir Alert: [ALERT] CRITICAL ALERT (Active for 6 continuous days)
+                 • ThermoSentinel Alert: [ALERT] CRITICAL ALERT (Active for 6 continuous days)
 ```
 
 ---
@@ -111,11 +111,11 @@ make timemachine EVENT=pnw_2021
 make timemachine EVENT=dubai_2024
 
 # Direct Python CLI invocation
-./bin/py -m munzir timemachine --event pnw_2021 --out-html validation/timemachine_pnw_2021.html
+./bin/py -m thermosentinel timemachine --event pnw_2021 --out-html validation/timemachine_pnw_2021.html
 ```
 
 ### Via Interactive Web Dashboard:
-1. Start the Munzir web application: `make serve`
+1. Start the ThermoSentinel web application: `make serve`
 2. Open `http://localhost:8000` in your browser.
 3. Click the **[Replay] Time Machine Replay** tab in the top navigation bar.
 4. Use the **Play / Pause** button or drag the **Date Scrubber Slider** to observe the day-by-day intelligence view, the advance lead-time bracket, and the visual boundary of data not yet reported.

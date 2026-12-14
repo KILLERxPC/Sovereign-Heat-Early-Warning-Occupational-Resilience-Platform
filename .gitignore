@@ -19,7 +19,7 @@ __pycache__/
 !/data/bias_correction/**
 !/data/silver/
 !/data/silver/**
-!munzir/ingestion/data/
+!thermosentinel/ingestion/data/
 *.parquet
 !/data/gold/**/*.parquet
 !/data/silver/observations/**/2025-08-*.parquet
@@ -39,7 +39,7 @@ dist/
 
 # Temporary and UI scratch experiments
 login-screen/
-munzir-ui-ux-sample/
+thermosentinel-ui-ux-sample/
 *.pdf
 !Technical Documentation.pdf
 *.pptx

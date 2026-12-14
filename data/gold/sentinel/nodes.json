@@ -52,5 +52,50 @@
     "accuracy_m": 50.0,
     "method": "browser_geolocation",
     "indoor_mode": false
+  },
+  {
+    "node_id": "SENT-GLB-01",
+    "site_id": "SITE-GLB-01",
+    "latitude": 1.262,
+    "longitude": 103.675,
+    "accuracy_m": 8.0,
+    "method": "demo_simulated",
+    "indoor_mode": false
+  },
+  {
+    "node_id": "SENT-US-01",
+    "site_id": "SITE-US-01",
+    "latitude": 33.438,
+    "longitude": -112.248,
+    "accuracy_m": 8.0,
+    "method": "demo_simulated",
+    "indoor_mode": false
+  },
+  {
+    "node_id": "SENT-EU-01",
+    "site_id": "SITE-EU-01",
+    "latitude": 37.342,
+    "longitude": -5.992,
+    "accuracy_m": 8.0,
+    "method": "demo_simulated",
+    "indoor_mode": false
+  },
+  {
+    "node_id": "SENT-TN-01",
+    "site_id": "SITE-TN-01",
+    "latitude": 13.23,
+    "longitude": 80.32,
+    "accuracy_m": 8.0,
+    "method": "demo_simulated",
+    "indoor_mode": false
+  },
+  {
+    "node_id": "SENT-KEYTEST-01",
+    "site_id": "SITE-GLB-01",
+    "latitude": 51.92,
+    "longitude": 4.48,
+    "accuracy_m": 10.0,
+    "method": "gps",
+    "indoor_mode": false
   }
 ]

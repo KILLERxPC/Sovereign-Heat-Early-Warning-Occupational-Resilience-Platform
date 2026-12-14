@@ -1,4 +1,4 @@
-# Munzir (منذر) — 5-Minute Championship Live Demo Script & Pitch Cue Sheet
+# ThermoSentinel — 5-Minute Championship Live Demo Script & Pitch Cue Sheet
 
 > **Competition Context:** Dubai International Hackathon Grand Jury Final  
 > **Target Duration:** Exactly 5 minutes (with 30s emergency buffer for a 5:30 hard cutoff)  
@@ -34,7 +34,7 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
 
 ### ACT I: THE CRISIS & THE BLIND SPOT (00:00 – 00:45)
 
-* **Visual on Screen:** Slide 1 / Title Screen — *Munzir: Calibrated Early-Warning Platform for Population & Workforce Health Resilience*.
+* **Visual on Screen:** Slide 1 / Title Screen — *ThermoSentinel: Calibrated Early-Warning Platform for Population & Workforce Health Resilience*.
 * **Characters Introduced:** **Dr. Aisha Al-Maktoum** (DHA Chief Epidemiologist) & **Tariq Mansoor** (Jebel Ali Port Safety Lead).
 * **Spoken Pitch:**
   > *"Judges, imagine Sunday, August 18th, 2024 in Dubai.*  
@@ -43,7 +43,7 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
   > *Thirty kilometers away at Jebel Ali Port, meet **Tariq Mansoor**, Safety Officer responsible for 1,400 frontline container yard laborers. Tariq checks the standard weather forecast: it reports 41°C ambient. But between shipping containers, radiant asphalt heat is creating a localized microclimate furnace.*  
   > *By the time Dr. Aisha sees a heat-exhaustion cluster in hospital admission records next week, Tariq has already sent six workers to intensive care with acute heat stroke.*  
   > *Retrospective reporting is not early warning — it is an autopsy.*  
-  > *This is **Munzir (منذر)** — Arabic for 'the warner'. Munzir fuses environmental, clinical, laboratory, and workplace telemetry into a privacy-preserving early-warning system that connects Dr. Aisha’s regional vigilance directly to Tariq’s work floor — **3.4 days before peak hospital impact**."*
+  > *This is **ThermoSentinel** — ThermoSentinel fuses environmental, clinical, laboratory, and workplace telemetry into a privacy-preserving early-warning system that connects Dr. Aisha’s regional vigilance directly to Tariq’s work floor — **3.4 days before peak hospital impact**."*
 
 ---
 
@@ -54,7 +54,7 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
 * **Spoken Pitch:**
   > *"The hackathon prompt explicitly challenges us to identify emerging patterns in **'laboratory signals'**.*  
   > *Occupational heat illness does not begin with sudden collapse. It begins two weeks earlier as silent, sub-clinical Acute Kidney Injury (AKI).*  
-  > *Here in our **Renal Biomarker Engine**, Munzir ingests routine workplace health screening panels. Applying the clinical race-free **2021 CKD-EPI formula** and **KDIGO 2012 staging**, Munzir detects tubular dehydration strain **11.5 days before hospital emergency admissions**.*  
+  > *Here in our **Renal Biomarker Engine**, ThermoSentinel ingests routine workplace health screening panels. Applying the clinical race-free **2021 CKD-EPI formula** and **KDIGO 2012 staging**, ThermoSentinel detects tubular dehydration strain **11.5 days before hospital emergency admissions**.*  
   > *Before a single laborer collapses on the dock, Dr. Aisha detects rising biological strain and issues a targeted pre-renal hydration order."*
 
 ---
@@ -64,7 +64,7 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
 * **Visual on Screen:** Click **Judge 1-Click Story Mode**: `1️⃣ Scenario 1: Jebel Ali Heatwave (3.4d Lead)`. The Command Hub immediately pivots to `SITE-JA-01` (Jebel Ali Port Terminal) turning vibrant amber-orange (*Warning* tier).
 * **Live Action:** Click the alert badge in the Alert Inbox to trigger the **Evidence Card modal**.
 * **Spoken Pitch:**
-  > *"Three full days before hospital admissions surge, Munzir flags Jebel Ali Port with an actionable Warning alert.*  
+  > *"Three full days before hospital admissions surge, ThermoSentinel flags Jebel Ali Port with an actionable Warning alert.*  
   > *Dr. Aisha clicks to inspect the **Decision-Ready Evidence Card**:*  
   > *1. **Calibrated Probability:** 83.3% probability of an occupational heat cluster, bound by a rigorous 90% conformal prediction interval.*  
   > *2. **Explainable SHAP Attribution:** 44% driven by sustained WBGT exceeding 32°C for over 4 continuous hours, compounded by a 32% rise in morning absenteeism.*  
@@ -81,9 +81,9 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
   2. The physical ESP32 node on the table displays active LED heat indicators (Solid Green for safe, Blue for warning, Fast Red Flash for work cessation).
   3. Presenter presses the physical **BOOT button** on the table node (or clicks `[ACTION] Press BOOT Button` in the digital twin): the LED confirms acknowledgement with green confirmation, turning the badge green `COMPLIANT / ACKNOWLEDGED`, and committing an immutable cryptographic acknowledgement into the Lakehouse.
 * **Spoken Pitch:**
-  > *"Software dashboards are useless if the safety officer is walking the container yard without a laptop. That is why we built **Munzir Sentinel** — an ultra-low-cost, solar-ready ESP32 edge node.*  
+  > *"Software dashboards are useless if the safety officer is walking the container yard without a laptop. That is why we built **ThermoSentinel Sentinel** — an ultra-low-cost, solar-ready ESP32 edge node.*  
   > *While numerical satellite models report 31.8°C WBGT, on-site asphalt radiation drives the real black globe to **33.4°C**!*  
-  > *Munzir applies empirical bias correction to eliminate model error. And for unsensored sites, we maintain scientific honesty by flagging them **UNVALIDATED-SPATIALLY** with widened conformal bounds.*  
+  > *ThermoSentinel applies empirical bias correction to eliminate model error. And for unsensored sites, we maintain scientific honesty by flagging them **UNVALIDATED-SPATIALLY** with widened conformal bounds.*  
   > *When Tariq presses the physical BOOT button on the worksite, it commits an immutable cryptographic audit receipt into the Lakehouse, verifying regulatory compliance in real time."*
 
 ---
@@ -110,7 +110,7 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
   2. Click `[INBOX] Download FHIR R4 Task` to highlight international standards interoperability.
   3. Show the **Frontline Interactive WhatsApp card**: click `[[HYDRATION] Confirm Oral Rehydration & Shade]` — instantly appends an outgoing confirmation bubble with blue double-checks (`[OK][OK]`) and synchronizes with the Gold Parquet Lakehouse (`-18.5 kJ/m²` thermal debt attenuation)!
 * **Spoken Pitch:**
-  > *"The prompt calls for **automated prevention triggers**. Munzir doesn't just send an email — it mobilizes the city and closes the loop with frontline workers.*  
+  > *"The prompt calls for **automated prevention triggers**. ThermoSentinel doesn't just send an email — it mobilizes the city and closes the loop with frontline workers.*  
   > *In our What-If simulator, Tariq verifies that split-shifting work hours slashes dangerous thermal exposure by 33%.*  
   > *Our **Municipal Staging Optimizer** generates an automated dispatch order: 5 cooling buses, 12 misting trailers, 4.2 tons of water, and pre-positioned DCAS ambulances, exported directly as an international **HL7 FHIR R4 Task** resource.*  
   > *And frontline foremen receive interactive WhatsApp alerts with 1-tap confirmation buttons. When Tariq taps 'Confirm Hydration Rest', it writes an immutable receipt to the Lakehouse, proving compliance."*
@@ -140,9 +140,9 @@ At any point during the pitch or Q&A, click **[CHAMPIONSHIP] 3-Min Grand Jury To
 * **Click Action:** Point to **AED 1,364,167 Net Economic Benefit** and the Calibrated **8.11:1 Benefit-to-Cost Ratio (BCR)** [90% CI: 3.45x – 19.73x].
 * **Spoken Pitch:**
   > *"Every single claim is backed by empirical proof and our **224 automated passing tests**:*  
-  > *• In our **Historical Time Machine Replay** of the 2021 Heat Dome, Munzir alerts **5 full days before the hospital surge peak**.*  
-  > *• Across a regional workforce of 50,000 outdoor laborers, after accounting for AED 199,000 in capital shade canopies, electrolyte hydration, and split-shift logistics, Munzir delivers **AED 1.36 Million in net savings** — an audited, calibrated **8.11-to-1 return on investment** [90% CI: 3.45x to 19.73x]!*  
-  > *Munzir is deployed on Azure Container Apps with $0.00 idle cost, exports standard **HL7 FHIR R4** bundles, and satisfies all 6 hackathon criteria.*  
+  > *• In our **Historical Time Machine Replay** of the 2021 Heat Dome, ThermoSentinel alerts **5 full days before the hospital surge peak**.*  
+  > *• Across a regional workforce of 50,000 outdoor laborers, after accounting for AED 199,000 in capital shade canopies, electrolyte hydration, and split-shift logistics, ThermoSentinel delivers **AED 1.36 Million in net savings** — an audited, calibrated **8.11-to-1 return on investment** [90% CI: 3.45x to 19.73x]!*  
+  > *ThermoSentinel is deployed on Azure Container Apps with $0.00 idle cost, exports standard **HL7 FHIR R4** bundles, and satisfies all 6 hackathon criteria.*  
   > *Our ask today is a **12-week operational shadow-mode pilot** across Dubai Health Authority, MOHRE, and 4 major industrial employers this summer.*  
   > *Predict. Protect. Prevent. Thank you, and we welcome your questions!"*
 

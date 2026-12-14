@@ -2,7 +2,7 @@
 Tests for MOHRE Ministerial Policy Studio & Regulatory Counterfactual Engine (Phase 24).
 """
 
-from munzir.whatif.ministerial_studio import (
+from thermosentinel.whatif.ministerial_studio import (
     MinisterialPolicyParameters,
     MinisterialPolicyStudioEngine,
     PolicySimulationResult,
@@ -10,8 +10,8 @@ from munzir.whatif.ministerial_studio import (
 
 
 def test_policy_studio_baseline_evaluation():
-    """Verifies macroeconomic and clinical projections under baseline UAE Res 44 parameters."""
-    engine = MinisterialPolicyStudioEngine(seed=42)
+    """Verifies macroeconomic and clinical projections under UAE Res 44 and Global ILO defaults."""
+    engine = MinisterialPolicyStudioEngine(seed=42, region_key="ae_dubai")
 
     params = MinisterialPolicyParameters(
         ban_start_hour=12.5,  # 12:30
@@ -33,6 +33,12 @@ def test_policy_studio_baseline_evaluation():
     assert res.net_economic_benefit_aed > 0
     assert res.benefit_cost_ratio > 1.0
     assert "MOHRE" in res.statutory_amendment_draft
+
+    # Also verify default Global ILO jurisdiction
+    global_engine = MinisterialPolicyStudioEngine(seed=42)
+    global_res = global_engine.simulate_policy_counterfactual(params)
+    assert "ILO" in global_res.statutory_amendment_draft or "Global" in global_res.statutory_amendment_draft
+    assert global_res.currency_code == "USD"
 
 
 def test_policy_studio_expanded_protection_delta():

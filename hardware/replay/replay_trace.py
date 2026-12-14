@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Munzir Sentinel Trace Replay Tool (Backup Demo Simulator).
-Streams a pre-recorded node trace file to the Munzir REST API
+ThermoSentinel Sentinel Trace Replay Tool (Backup Demo Simulator).
+Streams a pre-recorded node trace file to the ThermoSentinel REST API
 with a clear [REPLAY] banner for live pitch resilience when
 physical Wi-Fi or hardware is unavailable.
 """
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 import requests
@@ -16,8 +17,8 @@ DEFAULT_TRACE = Path(__file__).parent / "sample_trace.json"
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Replay Sentinel node telemetry to Munzir API")
-    parser.add_argument("--api-url", default="http://localhost:8000", help="Base URL of Munzir platform")
+    parser = argparse.ArgumentParser(description="Replay Sentinel node telemetry to ThermoSentinel API")
+    parser.add_argument("--api-url", default="http://localhost:8000", help="Base URL of ThermoSentinel platform")
     parser.add_argument("--trace", default=str(DEFAULT_TRACE), help="Path to JSON trace file")
     parser.add_argument("--interval", type=float, default=2.0, help="Delay between replayed readings (seconds)")
     parser.add_argument("--commission-first", action="store_true", default=True, help="Auto-commission node before streaming")
@@ -32,7 +33,7 @@ def main():
         readings = json.load(f)
 
     print("=" * 76)
-    print("  MUNZIR SENTINEL TELEMETRY REPLAY RUNNER [DEMO BACKUP MODE]  ")
+    print("  THERMOSENTINEL SENTINEL TELEMETRY REPLAY RUNNER [DEMO BACKUP MODE]  ")
     print(f"  Streaming {len(readings)} readings to: {args.api_url}")
     print("=" * 76)
 
@@ -70,7 +71,7 @@ def main():
             resp = requests.post(
                 url,
                 json=reading,
-                headers={"X-Sentinel-Key": "munzir_sentinel_secret_2026"},
+                headers={"X-Sentinel-Key": os.getenv("THERMOSENTINEL_SENTINEL_KEY", "")},
                 timeout=5
             )
 

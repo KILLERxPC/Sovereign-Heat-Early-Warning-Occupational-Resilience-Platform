@@ -1,5 +1,5 @@
 """
-Comprehensive Unit & Integration Test Suite for Munzir Sentinel Hardware (Phase 11).
+Comprehensive Unit & Integration Test Suite for ThermoSentinel Sentinel Hardware (Phase 11).
 Tests telemetry ingestion, sanity bound gating, server-side WBGT physics re-derivation,
 node commissioning, H3 spatial resolution, offline heartbeat detection, stuck sensor
 filtering, and REST API endpoints.
@@ -9,19 +9,19 @@ from datetime import datetime, timezone, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from munzir.config import (
+from thermosentinel.config import (
     SENTINEL_LOCATION_EXACT_THRESHOLD_M,
     SENTINEL_LOCATION_INFERRED_THRESHOLD_M,
 )
-from munzir.models.canonical import (
+from thermosentinel.models.canonical import (
     SentinelUpload,
     SentinelUploadResponse,
     SentinelCommission,
     SentinelNodeStatus,
 )
-from munzir.ingestion.sentinel_ingest import SentinelIngestionEngine
-from munzir.ingestion.data_quality import DataQualityScorer
-from munzir.api.app import app
+from thermosentinel.ingestion.sentinel_ingest import SentinelIngestionEngine
+from thermosentinel.ingestion.data_quality import DataQualityScorer
+from thermosentinel.api.app import app
 
 
 @pytest.fixture
@@ -279,7 +279,7 @@ def test_api_sentinel_full_lifecycle():
     res_up = client.post(
         "/api/v1/sentinel/upload",
         json=up_payload,
-        headers={"X-Sentinel-Key": "munzir_sentinel_secret_2026"}
+        headers={"X-Sentinel-Key": "test-sentinel-key"}
     )
     assert res_up.status_code == 200
     data_up = res_up.json()

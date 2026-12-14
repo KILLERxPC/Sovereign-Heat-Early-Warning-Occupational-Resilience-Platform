@@ -1,4 +1,4 @@
-# Munzir Known Limitations & Technical Boundary Statement
+# ThermoSentinel Known Limitations & Technical Boundary Statement
 
 **Document Version:** 1.0  
 **Last Updated:** November 2026  
@@ -19,7 +19,7 @@
   - Localized microclimates inside enclosed, unventilated industrial sheds or boiler rooms.
   - Radiant heat amplification from heavy diesel machinery operating in close proximity.
   - Personal protective equipment (PPE) thermal burdens (e.g. non-breathable fire-retardant coveralls or full-body chemical suits).
-- **Mitigation:** The deployment of on-site **Munzir Sentinel ESP32 hardware nodes** directly bridges this gap by reading localized dry-bulb, relative humidity, and black-globe radiant temperatures at 60-second intervals right on the work floor, while action playbooks instruct worksite safety officers to treat regional alerts as triggers for on-site verification.
+- **Mitigation:** The deployment of on-site **ThermoSentinel Sentinel ESP32 hardware nodes** directly bridges this gap by reading localized dry-bulb, relative humidity, and black-globe radiant temperatures at 60-second intervals right on the work floor, while action playbooks instruct worksite safety officers to treat regional alerts as triggers for on-site verification.
 
 ---
 
@@ -43,7 +43,7 @@
 ## 5. Particulate Sensor Drift & Desert Atmospheric Conditions
 - **Context:** Ground-level particulate sensors in the Gulf region are subjected to extreme heat ($>45^\circ\text{C}$), high ambient humidity, and periodic coarse mineral dust storms.
 - **Limitation:** Low-cost optical particle counters (OPCs) can experience optical chamber dust fouling or hygroscopic particulate swelling during humid marine incursions, leading to transient particulate overestimation.
-- **Mitigation:** Munzir computes the $\text{PM}_{2.5} / \text{PM}_{10}$ ratio and corroborates ground sensors against CAMS atmospheric model forecasts to filter out optical sensor saturation.
+- **Mitigation:** ThermoSentinel computes the $\text{PM}_{2.5} / \text{PM}_{10}$ ratio and corroborates ground sensors against CAMS atmospheric model forecasts to filter out optical sensor saturation.
 
 ---
 
@@ -64,5 +64,5 @@
 ## 8. Health Data Provenance & Prospective Shadow-Mode Path
 - **Context:** True patient-level syndromic emergency department records from UAE public health authorities (DHA, MOHRE, SEHA) are confidential under UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection and cannot be published or distributed in public competition repositories without formal institutional IRB approval.
 - **Limitation:** To ensure absolute reproducibility and operational benchmarking under Hackathon Challenge Criterion #5 without violating privacy laws, historical evaluation uses authentic CDC NSSP Pacific Northwest emergency department records and authentic federal US DOL OSHA Severe Injury records alongside authentic Open-Meteo and OpenAQ v3 feeds. Local UAE syndromic trends are modeled using calibrated synthetic epidemiology conforming to DHA/MOHRE demographics.
-- **Mitigation:** We have designed an explicit 12-week prospective shadow-mode pilot protocol (aligned with DECIDE-AI Stage 2) to validate Munzir against live, non-public DHA hospital registries in an air-gapped, zero-PII environment prior to active clinical interventional deployment.
+- **Mitigation:** We have designed an explicit 12-week prospective shadow-mode pilot protocol (aligned with DECIDE-AI Stage 2) to validate ThermoSentinel against live, non-public DHA hospital registries in an air-gapped, zero-PII environment prior to active clinical interventional deployment.
 

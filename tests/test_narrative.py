@@ -4,14 +4,14 @@ Verifies deterministic synthesis, number verification gate, and hallucination fa
 """
 
 import pytest
-from munzir.detection.l5_policy import MunzirAlert, AlertSeverity
-from munzir.decision.playbook_engine import Playbook, PlaybookTrigger
-from munzir.decision.narrative import NarrativeGenerator, extract_numbers_from_obj
+from thermosentinel.detection.l5_policy import ThermoSentinelAlert, AlertSeverity
+from thermosentinel.decision.playbook_engine import Playbook, PlaybookTrigger
+from thermosentinel.decision.narrative import NarrativeGenerator, extract_numbers_from_obj
 
 
 def test_deterministic_template_generation():
     """Verify clean deterministic narrative generation containing exact alert facts."""
-    alert = MunzirAlert(
+    alert = ThermoSentinelAlert(
         alert_id="ALT-HEAT-101",
         incident_id="INC-20250820-JA",
         alert_type="heat_cluster",
@@ -42,7 +42,7 @@ def test_deterministic_template_generation():
 
     narrative = NarrativeGenerator.generate_deterministic_template(alert, playbook, evidence_summary)
 
-    assert "Munzir" in narrative and "Situational Briefing" in narrative
+    assert "ThermoSentinel" in narrative and "Situational Briefing" in narrative
     assert "SITE-JA-01" in narrative
     assert "2025-08-20" in narrative
     assert "96.0%" in narrative
@@ -53,7 +53,7 @@ def test_deterministic_template_generation():
 
 def test_fenced_llm_verification_accepts_clean_text():
     """Verify that a candidate narrative containing only verified numbers is accepted."""
-    alert = MunzirAlert(
+    alert = ThermoSentinelAlert(
         probability=0.95,
         ci_low=0.85,
         ci_high=1.0,
@@ -88,7 +88,7 @@ def test_fenced_llm_verification_rejects_hallucinated_numbers_and_falls_back():
     If candidate narrative invents numbers not present in the input JSON,
     it MUST be rejected and fall back safely to the deterministic template.
     """
-    alert = MunzirAlert(
+    alert = ThermoSentinelAlert(
         probability=0.90,
         ci_low=0.80,
         ci_high=1.00,
@@ -117,5 +117,5 @@ def test_fenced_llm_verification_rejects_hallucinated_numbers_and_falls_back():
     assert was_accepted is False
     assert "47.5" not in result
     assert "12 hospitalizations" not in result
-    assert "Munzir" in result and "Situational Briefing" in result
+    assert "ThermoSentinel" in result and "Situational Briefing" in result
 

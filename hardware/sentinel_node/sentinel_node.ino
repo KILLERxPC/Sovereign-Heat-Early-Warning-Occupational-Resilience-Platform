@@ -1,11 +1,11 @@
 /**
- * Munzir Sentinel — On-Site WBGT Microclimate Hardware Node
+ * ThermoSentinel Sentinel — On-Site WBGT Microclimate Hardware Node
  * Firmware for ESP32 DevKit + DHT22 + DS18B20 Black Globe + RGB LED
  * 
  * Functions:
  * 1. Reads air temp, humidity, and globe temperature every 60 seconds
  * 2. Computes Stull natural wet-bulb and estimated WBGT
- * 3. Transmits telemetry to Munzir REST API
+ * 3. Transmits telemetry to ThermoSentinel REST API
  * 4. Receives calibrated alert level and drives on-board multi-pattern RGB LED
  * 5. Handles on-board BOOT button for on-site operator acknowledgement
  * 6. Graceful offline fallback with blue-blip status pattern
@@ -235,9 +235,9 @@ void uploadTelemetry() {
   String jsonString;
   serializeJson(doc, jsonString);
 
-  // 3. POST to Munzir REST API
+  // 3. POST to ThermoSentinel REST API
   HTTPClient http;
-  String uploadUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/upload";
+  String uploadUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/upload";
   http.begin(uploadUrl);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Sentinel-Key", SENTINEL_API_KEY);
@@ -280,7 +280,7 @@ void sendButtonAck() {
   }
 
   HTTPClient http;
-  String ackUrl = String(MUNZIR_API_BASE) + "/api/v1/sentinel/ack";
+  String ackUrl = String(THERMOSENTINEL_API_BASE) + "/api/v1/sentinel/ack";
   http.begin(ackUrl);
   http.addHeader("Content-Type", "application/json");
   http.setTimeout(3000);
@@ -291,7 +291,7 @@ void sendButtonAck() {
   String jsonPayload;
   serializeJson(doc, jsonPayload);
 
-  Serial.println("[Ack] Dispatching on-site button acknowledgement to Munzir...");
+  Serial.println("[Ack] Dispatching on-site button acknowledgement to ThermoSentinel...");
   int code = http.POST(jsonPayload);
   if (code == 200) {
     Serial.println("[Ack] Confirmed by central server.");
@@ -307,7 +307,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   Serial.println("\n==========================================");
-  Serial.println("  Munzir Sentinel — Hardware Node v1.0.0  ");
+  Serial.println("  ThermoSentinel Sentinel — Hardware Node v1.0.0  ");
   Serial.println("  Shade-Mounted On-Site WBGT Microclimate ");
   Serial.println("==========================================");
 

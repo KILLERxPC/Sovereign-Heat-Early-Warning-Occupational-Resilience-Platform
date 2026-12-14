@@ -1,19 +1,19 @@
 #ifndef SENTINEL_CONFIG_H
 #define SENTINEL_CONFIG_H
 
-// --- Munzir Sentinel Node Configuration ---
+// --- ThermoSentinel Sentinel Node Configuration ---
 // Adjust these parameters before flashing to your ESP32 DevKit
 
 // 1. Wi-Fi Configuration (2.4 GHz only)
 // If using phone hotspot, enable "Maximize Compatibility" / 2.4 GHz mode
-#define WIFI_SSID         "MOTO E13"
-#define WIFI_PASSWORD     "1234567890"
+#define WIFI_SSID         "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD     "YOUR_WIFI_PASSWORD"
 
-// 2. Munzir Central Platform API URL
-// For local testing: "http://<YOUR_LAPTOP_IP>:8000"
-// For live Azure Container App: "https://munzir.agreeablestone-12345.uaenorth.azurecontainerapps.io"
-#define MUNZIR_API_BASE   "http://192.168.195.27:8000"
-#define SENTINEL_API_KEY  "munzir_sentinel_secret_2026"
+// 2. ThermoSentinel Central Platform API URL
+// For local testing: "http://<YOUR_HOST_IP>:8000"
+// For live cloud deployment: "https://your-thermosentinel-host.example.com"
+#define THERMOSENTINEL_API_BASE "http://192.168.1.100:8000"
+#define SENTINEL_API_KEY        ""  // Must match THERMOSENTINEL_SENTINEL_KEY when configured
 
 // 3. Hardware Identity
 #define NODE_ID           "SENT-001"

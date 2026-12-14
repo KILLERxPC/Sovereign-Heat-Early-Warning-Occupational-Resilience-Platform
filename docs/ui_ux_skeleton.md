@@ -1,7 +1,7 @@
-# Munzir (منذر) — Frontend UI/UX Skeleton & Component Architecture Guide
+# ThermoSentinel — Frontend UI/UX Skeleton & Component Architecture Guide
 
-> **Document Purpose:** Complete visual wireframe, DOM skeleton, button placement, navigation hierarchy, and component placement reference for AI agents, developers, and designers working on the Munzir frontend.  
-> **Source Files:** [`munzir/api/static/index.html`](../munzir/api/static/index.html), [`munzir/api/static/app.js`](../munzir/api/static/app.js), [`munzir/api/static/styles.css`](../munzir/api/static/styles.css)  
+> **Document Purpose:** Complete visual wireframe, DOM skeleton, button placement, navigation hierarchy, and component placement reference for AI agents, developers, and designers working on the ThermoSentinel frontend.  
+> **Source Files:** [`thermosentinel/api/static/index.html`](../thermosentinel/api/static/index.html), [`thermosentinel/api/static/app.js`](../thermosentinel/api/static/app.js), [`thermosentinel/api/static/styles.css`](../thermosentinel/api/static/styles.css)  
 > **Platform Aesthetic:** High-contrast, dark-mode Palantir Foundry / Defense Command Console (`#070c18` background, `#0b1120` cards, `#38bdf8` tactical cyan, strictly 0 emojis).
 
 ---
@@ -10,7 +10,7 @@
 
 ```text
 +-------------------------------------------------------------------------------------------------------------------------+
-| [BRAND] MUNZIR | منذر    [PILLAR SWITCH: 1. Command Hub | 2. Clinical | 3. Operations | 4. AI | 5. Resilience]  [DATE][ROLE][DOSSIER] | (Tier 1: 52px)
+| [BRAND] THERMOSENTINEL | ثيرموسينتينل    [PILLAR SWITCH: 1. Command Hub | 2. Clinical | 3. Operations | 4. AI | 5. Resilience]  [DATE][ROLE][DOSSIER] | (Tier 1: 52px)
 +-------------------------------------------------------------------------------------------------------------------------+
 | [SUBTABS: Situation Map | Alert Inbox | Renal AKI | Spatial Deconvolve | Municipal Fleet | Jais Voice | Safe-Harbor ...]    | (Tier 2: 36px)
 +-------------------------------------------------------------------------------------------------------------------------+
@@ -30,7 +30,7 @@
 |  +-----------------------------------------------------------------------------+ +-----------------------------------+  |
 |                                                                                                                         |
 +-------------------------------------------------------------------------------------------------------------------------+
-| [VERIFIED]  LAKEHOUSE: 60,473 Recs (57.2 MB) | GPU: RTX 2050 CUDA | PRIVACY: ε=0.142 | BCR: 8.11x | TESTS: 258/258 PASS   | (Footer: 26px)
+| [VERIFIED]  LAKEHOUSE: 60,473 Recs (57.2 MB) | COMPUTE: CPU-First (Optional GPU/Ollama) | PRIVACY: ε=0.142 | BCR: 8.11x | TESTS: 258/258 PASS   | (Footer: 26px)
 +-------------------------------------------------------------------------------------------------------------------------+
                                                                                           [AI: Sovereign Copilot Pill] ---> [DRAWER]
 ```
@@ -43,15 +43,15 @@
 
 ```text
 +-----------------------------------------------------------------------------------------------------------------------------------+
-| [MUNZIR]            [ Command Hub ] [ Clinical Sentinel ] [ Field Operations ] [ Sovereign AI ] [ Policy & Resilience ]   [SIM] [ROLE] [MODELS] |
-| منذر • Dubai Health                                                                                               2025-08-20  DHA  DOSSIER|
+| [THERMOSENTINEL]            [ Command Hub ] [ Clinical Sentinel ] [ Field Operations ] [ Sovereign AI ] [ Policy & Resilience ]   [SIM] [ROLE] [MODELS] |
+| ثيرموسينتينل • Dubai Health                                                                                               2025-08-20  DHA  DOSSIER|
 +-----------------------------------------------------------------------------------------------------------------------------------+
 ```
 
 #### Element Inventory (Left to Right):
 1. **Brand Lockup** (`.brand-lockup`):
-   - `.brand-badge`: High-contrast cyan pill displaying text `MUNZIR`.
-   - `.brand-title`: Text `منذر • Dubai Health & Biosurveillance`.
+   - `.brand-badge`: High-contrast cyan pill displaying text `THERMOSENTINEL`.
+   - `.brand-title`: Text `ثيرموسينتينل • Dubai Health & Biosurveillance`.
    - `.brand-beacon`: Status beacon with pulsing emerald dot (`.beacon-dot`) displaying `OPERATIONAL • GST`.
 2. **5 Mission Navigation Pillars** (`<nav id="missionPillars" class="pillar-segmented-switch">`):
    - `<button class="pillar-btn active" data-pillar="command" onclick="switchMissionPillar('command')">Command Hub</button>`
@@ -252,7 +252,7 @@ Subtabs dynamically show or hide depending on which Mission Pillar is selected i
 |                                                                                                                         |
 |  FRONT-LINE SMARTPHONE SIMULATOR (`.smartphone-frame`)                                                                   |
 |  +-------------------------------------------------------------------------------------------------------------------+  |
-|  | WhatsApp Direct Message • Munzir Safety Operational Channel                                                       |  |
+|  | WhatsApp Direct Message • ThermoSentinel Safety Operational Channel                                                       |  |
 |  | Language Selector: [العربية (Arabic)]  [English]  [اردو (Urdu)]  [हिन्दी (Hindi)]                                    |  |
 |  +-------------------------------------------------------------------------------------------------------------------+  |
 |  |                                                                                                                   |  |

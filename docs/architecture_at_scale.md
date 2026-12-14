@@ -1,15 +1,15 @@
-# Munzir (منذر) — Enterprise Cloud Architecture at Scale
+# ThermoSentinel — Enterprise Cloud Architecture at Scale
 
 > **Document Type:** Production Architecture Specification & Scalability Blueprint  
 > **Target Scale:** Multi-Emirate / National Public Health Surveillance (10,000,000+ residents, 2,500+ industrial worksites, 50,000+ telemetry events/sec)  
 > **Security Clearance:** Public Health Authority & Enterprise Industrial EHS  
-> **Reference Plan:** Munzir Implementation Plan — Phase 9 (Deployment Hardening & Scalability)
+> **Reference Plan:** ThermoSentinel Implementation Plan — Phase 9 (Deployment Hardening & Scalability)
 
 ---
 
 ## 1. Executive Summary & Design Principles
 
-Munzir (منذر) is designed as a **cloud-native, horizontally scalable, multi-tenant population and workforce health early-warning platform**. While the student/hackathon prototype runs within a single scale-to-zero container for cost efficiency ($0.00 idle on Azure for Students), the enterprise deployment scales seamlessly to process real-time environmental, clinical, and occupational telemetry across all seven Emirates.
+ThermoSentinel is designed as a **cloud-native, horizontally scalable, multi-tenant population and workforce health early-warning platform**. While the student/hackathon prototype runs within a single scale-to-zero container for cost efficiency ($0.00 idle on Azure for Students), the enterprise deployment scales seamlessly to process real-time environmental, clinical, and occupational telemetry across all seven Emirates.
 
 ### Core Architectural Tenets
 1. **Embarrassingly Parallel Spatial Partitioning:** Detection pipelines are partitioned by administrative district and H3 hexagonal indices (Resolution 7 ~ 5.16 km²), enabling independent horizontal scaling without cross-region locking.
@@ -60,7 +60,7 @@ flowchart TD
     end
 
     subgraph Presentation["6. Presentation & Interoperability"]
-        F1["Munzir Web Dashboard<br/>(MapLibre GL + Role-Based UI)"]
+        F1["ThermoSentinel Web Dashboard<br/>(MapLibre GL + Role-Based UI)"]
         F2["HL7 FHIR R4 Surveillance Server<br/>(MeasureReport & RiskAssessment)"]
         F3["Enterprise EHS Sync<br/>(Enablon / Cority Connectors)"]
         F4["Public Health DP Data Portal<br/>(Differentially Private Releases)"]
@@ -110,7 +110,7 @@ flowchart TD
 
 ## 5. Continuous Model Monitoring & Drift Defense
 
-To prevent algorithmic degradation in changing climate or epidemiological conditions, Munzir implements an automated surveillance drift monitor:
+To prevent algorithmic degradation in changing climate or epidemiological conditions, ThermoSentinel implements an automated surveillance drift monitor:
 
 1. **Covariate Shift Detection (Population Stability Index - PSI):**
    $$\text{PSI} = \sum_{i=1}^k \left( \text{Actual}_i - \text{Expected}_i \right) \times \ln\left( \frac{\text{Actual}_i}{\text{Expected}_i} \right)$$

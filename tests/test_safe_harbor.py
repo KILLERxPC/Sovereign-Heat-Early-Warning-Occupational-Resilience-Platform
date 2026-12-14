@@ -6,32 +6,42 @@ and small-cell suppression under UAE Federal Decree-Law No. 33 of 2021 Article 1
 
 import pytest
 from fastapi.testclient import TestClient
-from munzir.api.app import app
-from munzir.privacy.safe_harbor import SafeHarborComplianceEngine
+from thermosentinel.api.app import app
+from thermosentinel.privacy.safe_harbor import SafeHarborComplianceEngine
 
 client = TestClient(app)
 
 
 def test_safe_harbor_certificate_generation():
     """Verifies that compliance certificate contains valid SHA-256 seal and statutory citations."""
-    engine = SafeHarborComplianceEngine(epsilon=1.0, k_anonymity=50)
+    # Default Global ILO profile
+    global_engine = SafeHarborComplianceEngine(epsilon=1.0, k_anonymity=50)
+    global_cert = global_engine.generate_compliance_certificate()
+    assert global_cert.certificate_id.startswith("SHC-INTL-")
+    assert global_cert.small_cell_k_anonymity == 50
+    assert any("k >= 50" in g["article"] for g in global_cert.statutory_guarantees)
+
+    # UAE Dubai jurisdiction profile
+    engine = SafeHarborComplianceEngine(epsilon=1.0, k_anonymity=50, region_key="ae_dubai")
     cert = engine.generate_compliance_certificate()
 
-    assert cert.certificate_id.startswith("SHC-UAE-")
+    assert cert.certificate_id.startswith("SHC-AE-")
     assert cert.status == "ACTIVE_COMPLIANT"
     assert cert.privacy_budget_epsilon == 1.0
     assert cert.small_cell_k_anonymity == 50
     assert len(cert.audit_seal_sha256) == 64  # Valid SHA-256 hex string
 
-    # Verify statutory citations
-    articles = [g["article"] for g in cert.statutory_guarantees]
-    assert any("Article 13" in a for a in articles)
-    assert any("Articles 5 & 14" in a for a in articles)
+    # Verify statutory citations across decrees & articles
+    combined_citations = " ".join(
+        f"{g.get('decree', '')} {g.get('article', '')}" for g in cert.statutory_guarantees
+    )
+    assert "Art. 13" in combined_citations or "Article 13" in combined_citations
+    assert "45 of 2021" in combined_citations
 
 
 def test_safe_harbor_blocks_employer_disciplinary_query():
     """Verifies that an employer role attempting individual worker queries is hard-blocked."""
-    engine = SafeHarborComplianceEngine()
+    engine = SafeHarborComplianceEngine(region_key="ae_dubai")
     result = engine.evaluate_query_authorization(
         role="employer_safety",
         query_type="individual_break_log",
@@ -44,6 +54,16 @@ def test_safe_harbor_blocks_employer_disciplinary_query():
     assert "Decree-Law No. 33" in result.statutory_citation
     assert result.audit_log_id.startswith("AUDIT-SHB-")
     assert result.quarantine_token is not None
+
+    # Verify default Global ILO profile also hard-blocks employer disciplinary queries
+    global_res = SafeHarborComplianceEngine().evaluate_query_authorization(
+        role="employer_safety",
+        query_type="individual_break_log",
+        query_payload={"worker_id": "WRK-GLB-01"},
+    )
+    assert global_res.authorized is False
+    assert global_res.status_code == 403
+    assert "k-anonymity" in global_res.statutory_citation or "Privacy" in global_res.statutory_citation
 
 
 def test_safe_harbor_enforces_small_cell_suppression():
@@ -88,7 +108,7 @@ def test_api_safe_harbor_certificate_endpoint():
 def test_api_test_disciplinary_query_employer_blocked():
     """Verifies POST /api/v1/privacy/test-disciplinary-query triggers HTTP 403 for employer."""
     resp = client.post(
-        "/api/v1/privacy/test-disciplinary-query",
+        "/api/v1/privacy/test-disciplinary-query?region=ae_dubai",
         json={"query_type": "individual_break_log", "worker_id": "WRK-9921"},
         headers={"X-Role": "employer_safety"},
     )
@@ -97,4 +117,12 @@ def test_api_test_disciplinary_query_employer_blocked():
     assert data["authorized"] is False
     assert "UAE Federal Decree-Law No. 33" in data["statutory_citation"]
     assert "quarantine_token" in data
+
+    resp_glb = client.post(
+        "/api/v1/privacy/test-disciplinary-query",
+        json={"query_type": "individual_break_log", "worker_id": "WRK-9921"},
+        headers={"X-Role": "employer_safety"},
+    )
+    assert resp_glb.status_code == 403
+    assert resp_glb.json()["authorized"] is False
 

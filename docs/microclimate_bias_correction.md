@@ -1,4 +1,4 @@
-# Munzir Sentinel ESP32 Microclimate Bias Correction & WBGT Model Calibration
+# ThermoSentinel Sentinel ESP32 Microclimate Bias Correction & WBGT Model Calibration
 
 ## 1. Executive Summary & Operational Challenge
 Regional numerical weather prediction models (e.g., Open-Meteo ERA5 / ECMWF HRES on a 9–25 km spatial grid) predict boundary-layer atmospheric variables averaged over broad geographic cells. However, industrial and construction worksites exhibit severe **microclimate thermal anomalies**:
@@ -8,7 +8,7 @@ Regional numerical weather prediction models (e.g., Open-Meteo ERA5 / ECMWF HRES
 
 Consequently, raw model-derived Wet Bulb Globe Temperature (WBGT) systematically **underestimates** localized worksite heat stress during daytime peak work hours by $-1.5^\circ\text{C}$ to $-3.0^\circ\text{C}$. In an occupational safety context, this negative bias causes dangerous false negatives: workers continue high-intensity physical labor under dangerous conditions because coarse regional models report "moderate" heat.
 
-To address this, Munzir introduces an **in-situ hardware calibration layer** using shade-mounted ESP32 Sentinel IoT nodes paired with digital black-globe sensors (`Maxim DS18B20`) and air hygrometers (`Aosong DHT22`).
+To address this, ThermoSentinel introduces an **in-situ hardware calibration layer** using shade-mounted ESP32 Sentinel IoT nodes paired with digital black-globe sensors (`Maxim DS18B20`) and air hygrometers (`Aosong DHT22`).
 
 ---
 
@@ -60,7 +60,7 @@ Before any telemetry is ingested for model calibration, it passes through four p
 ---
 
 ## 5. Explainable Bias Correction Model Architecture
-Rather than an uninterpretable deep neural network, Munzir deploys an **explainable, physical regime-stratified correction model**:
+Rather than an uninterpretable deep neural network, ThermoSentinel deploys an **explainable, physical regime-stratified correction model**:
 $$\widehat{\text{WBGT}}_{corrected}(t) = \text{WBGT}_{model}(t) - \left[ \mu_{bias}(h(t)) + \Delta_{regime}(RH(t)) \right]$$
 
 Where:
@@ -75,7 +75,7 @@ Where:
 ## 6. Time-Blocked Cross-Validation (Eliminating Autocorrelation Leakage)
 > **Leakage Prevention Rule:** Hourly meteorological observations have extreme temporal autocorrelation ($r > 0.95$ between consecutive hours). Standard random $K$-fold cross-validation randomly shuffles adjacent hours into train and test sets, artificially inflating test scores via massive hindsight leakage.
 
-Munzir strictly enforces **Contiguous Time-Blocked Cross-Validation**:
+ThermoSentinel strictly enforces **Contiguous Time-Blocked Cross-Validation**:
 - The 30-day time series is divided into **5 non-overlapping, contiguous temporal blocks** of 6 days each:
   - Fold 1: Days 1–6 (Held-out Test)
   - Fold 2: Days 7–12 (Held-out Test)
@@ -90,7 +90,7 @@ Munzir strictly enforces **Contiguous Time-Blocked Cross-Validation**:
 ## 7. Operational Validation Results
 
 ### Overall Performance on Held-Out Test Blocks
-| Error Metric | Raw Regional Model | Corrected Model (Munzir) | Operational Improvement |
+| Error Metric | Raw Regional Model | Corrected Model (ThermoSentinel) | Operational Improvement |
 | :--- | :--- | :--- | :--- |
 | **Mean Bias Error (MBE)** | **$-0.972^\circ\text{C}$** | **$+0.001^\circ\text{C}$** | **$+0.971^\circ\text{C}$ bias removed** |
 | **Mean Absolute Error (MAE)** | **$0.977^\circ\text{C}$** | **$0.159^\circ\text{C}$** | **$-83.7\%$ error reduction** |
