@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: thermosentinel-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health/feeds
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: THERMOSENTINEL_LLM_BACKEND
+        value: template
+      - key: THERMOSENTINEL_DEMO_MODE
+        value: "true"
+      - key: THERMOSENTINEL_DEFAULT_REGION
+        value: global_ilo

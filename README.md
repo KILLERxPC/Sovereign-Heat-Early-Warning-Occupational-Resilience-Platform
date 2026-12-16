@@ -42,6 +42,13 @@ The current interface is organized around four views: regional conditions, respo
 | **Compare site sensing with the model.** The demo view presents the ESP32 node, telemetry status, and on-site versus model WBGT values. | **Inspect exposure signals.** Explore heat-strain, multi-hazard, renal biomarker, and FHIR exchange panels. |
 ---
 
+## Launch a hosted demo
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KILLERxPC/ThermoSentinel)
+
+Select the free service when Render asks you to review the deployment. You will need to sign in to Render and connect GitHub; after the build finishes, Render gives you a public `onrender.com` URL. The demo uses simulated data. Free services sleep after 15 minutes without traffic and can take about a minute to wake up.
+
+---
 ## 3. Supported International Jurisdictions
 
 Jurisdictions are defined cleanly as YAML profiles under [`config/regions/`](config/regions/) and loaded dynamically via [`thermosentinel/regions/registry.py`](thermosentinel/regions/registry.py):
@@ -302,6 +309,4 @@ thermosentinel-platform/
 ---
 
 *ThermoSentinel — International Workforce Heat & Multi-Hazard Early Warning Platform.*
-
-
 
