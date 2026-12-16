@@ -29,11 +29,19 @@ Outdoor heat extremes and concurrent particulate air pollution pose severe risks
 
 ## 2. Visual Showcase
 
-### Current application dashboard
+The current interface is organized around four views: regional conditions, response actions, the sensor digital twin, and exposure analytics. All readings shown below are simulated demo data.
 
-![Current ThermoSentinel dashboard showing the global heat-health overview, live demo controls, regional risk map, heat exposure trend, priority sites, and intervention preview](docs/images/thermosentinel-current-dashboard.png)
+| Situation map | Alerts & dispatch |
+| :---: | :---: |
+| <img src="docs/images/situation-map-latest.png" alt="Latest ThermoSentinel situation map dashboard" width="480"> | <img src="docs/images/alerts-dispatch-latest.png" alt="Latest ThermoSentinel alerts and dispatch view" width="480"> |
+| **See the heat picture.** Review the regional heat trend, risk map, priority sites, and a clearly labeled simulated-data banner. | **Coordinate a response.** Review heat alerts, worksite guidance, and response options in one place. |
 
-*Latest dashboard interface in simulated demo mode. The banner identifies simulated data; displayed readings are for demonstration and are not live sensor, weather, or clinical measurements.*
+| Sentinel hardware digital twin | Clinical & exposure analytics |
+| :---: | :---: |
+| <img src="docs/images/sentinel-hardware-latest.png" alt="Latest ThermoSentinel sentinel hardware digital twin view" width="480"> | <img src="docs/images/clinical-analytics-latest.png" alt="Latest ThermoSentinel clinical and exposure analytics view" width="480"> |
+| **Compare site sensing with the model.** The demo view presents the ESP32 node, telemetry status, and on-site versus model WBGT values. | **Inspect exposure signals.** Explore heat-strain, multi-hazard, renal biomarker, and FHIR exchange panels. |
+---
+
 ## 3. Supported International Jurisdictions
 
 Jurisdictions are defined cleanly as YAML profiles under [`config/regions/`](config/regions/) and loaded dynamically via [`thermosentinel/regions/registry.py`](thermosentinel/regions/registry.py):
@@ -294,4 +302,6 @@ thermosentinel-platform/
 ---
 
 *ThermoSentinel — International Workforce Heat & Multi-Hazard Early Warning Platform.*
+
+
 
