@@ -42,13 +42,11 @@ The current interface is organized around four views: regional conditions, respo
 | **Compare site sensing with the model.** The demo view presents the ESP32 node, telemetry status, and on-site versus model WBGT values. | **Inspect exposure signals.** Explore heat-strain, multi-hazard, renal biomarker, and FHIR exchange panels. |
 ---
 
-## Live demo and hosting
+## Live demo
 
 **Open the live demo:** [thermosentinel-demo.onrender.com](https://thermosentinel-demo.onrender.com/?country=INTL&state=&region=global_ilo#map) · On the page, select **Login For Demo Prototype** to enter.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KILLERxPC/ThermoSentinel)
-
-The demo displays simulated readings, not live sensor or clinical data. To create your own hosted copy, sign in to Render, connect GitHub, and select the free service in the deployment review. Free services sleep after 15 minutes without traffic and can take about a minute to wake up.
+The demo displays simulated readings, not live sensor or clinical data.
 
 ---
 ## 3. Supported International Jurisdictions
