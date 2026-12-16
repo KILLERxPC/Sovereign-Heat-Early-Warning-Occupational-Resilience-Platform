@@ -1,0 +1,393 @@
+{
+  "metadata": {
+    "event_id": "dubai_2024",
+    "name": "Dubai Industrial Corridor Summer Thermal Surge (August 2024)",
+    "region_name": "Jebel Ali Industrial Area / Al Quoz, Dubai, UAE",
+    "is_hybrid": true,
+    "weather_source": {
+      "provider": "Open-Meteo Archived Forecast API",
+      "endpoint": "https://historical-forecast-api.open-meteo.com/v1/forecast",
+      "temporal_resolution": "hourly",
+      "is_as_of_forecast": true,
+      "verified_status": "VERIFIED_PUBLIC_DATASET"
+    },
+    "outcome_source": {
+      "provider": "Simulated Health Telemetry Calibrated on CDC NSSP & OSHA Severe Injury Baselines",
+      "description": "Projected syndromic emergency visits and occupational heat incidents using authentic CDC/OSHA baseline rates and UAE Ministerial Resolution No. 44 playbooks.",
+      "verified_status": "SIMULATED_OUTCOME_FALLBACK"
+    },
+    "reporting_delay_spec": {
+      "mechanism": "SIMULATED DELAY",
+      "description": "Fitted to regional EMR batch transmission (mean 1.2 days delay)",
+      "citation": "DHA EMR Batch Sync Specification"
+    },
+    "threshold_comparator": {
+      "name": "Static Threshold Alert",
+      "definition": "WBGT >= 34.0\u00b0C or Ambient Temp >= 44.0\u00b0C",
+      "temp_threshold_c": 44.0,
+      "wbgt_threshold_c": 34.0,
+      "baseline_expected_wbgt": 31.5,
+      "citation": "UAE MOHRE Midday Work Ban Criteria (Ministerial Resolution No. 44)"
+    }
+  },
+  "metrics": {
+    "event_id": "dubai_2024",
+    "event_name": "Dubai Industrial Corridor Summer Thermal Surge (August 2024)",
+    "observed_peak_date": "2024-08-20",
+    "first_munzir_alert_date": "2024-08-18",
+    "first_threshold_alert_date": "2024-08-18",
+    "lead_time_vs_peak_days": 2.0,
+    "lead_time_vs_threshold_days": 0.0,
+    "bootstrap_lead_time_95ci": [
+      1.5,
+      2.47
+    ],
+    "sensitivity_pct": 100.0,
+    "ppv_pct": 87.5,
+    "false_alarm_rate_per_month": 2.0,
+    "mean_reporting_delay_days": 2.0,
+    "system_compute_latency_seconds": 0.45,
+    "total_replay_days": 8,
+    "baseline_days": 1,
+    "event_days": 7,
+    "true_positive_alert_days": 7,
+    "false_positive_alert_days": 1,
+    "caveat_notice": "SINGLE CASE STUDY NOTICE: This replay represents a single historical heat event (N=1). Reported timeliness and precision reflect strict as-of-date evaluation under empirical reporting delays. General multi-outbreak performance must be referenced to the multi-injection validation benchmark."
+  },
+  "timeline": [
+    {
+      "as_of_date": "2024-08-18",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 42,
+      "reported_visits_visible": 79,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 45.6,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.979,
+      "conformal_lower": 0.861,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.468,
+        "clinical_syndromic": 0.483,
+        "data_quality": 0.048
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 41.2,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.87
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 22.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 3.67
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 45.6,
+      "wbgt_max": 39.8,
+      "forecast_wbgt_next_48h": 41.2,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-19",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 45,
+      "reported_visits_visible": 111,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 44.3,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.979,
+      "conformal_lower": 0.861,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.468,
+        "clinical_syndromic": 0.483,
+        "data_quality": 0.048
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 41.2,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.87
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 29.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 4.83
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 44.3,
+      "wbgt_max": 39.3,
+      "forecast_wbgt_next_48h": 41.2,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-20",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 48,
+      "reported_visits_visible": 147,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 45.8,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.969,
+      "conformal_lower": 0.85,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.464,
+        "clinical_syndromic": 0.487,
+        "data_quality": 0.049
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 40.5,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.84
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 31.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 5.17
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 45.8,
+      "wbgt_max": 41.2,
+      "forecast_wbgt_next_48h": 40.5,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-21",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 36,
+      "reported_visits_visible": 189,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 44.5,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.969,
+      "conformal_lower": 0.85,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.464,
+        "clinical_syndromic": 0.487,
+        "data_quality": 0.049
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 40.5,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.84
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 34.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 5.67
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 44.5,
+      "wbgt_max": 38.0,
+      "forecast_wbgt_next_48h": 40.5,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-22",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 24,
+      "reported_visits_visible": 223,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 45.9,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.969,
+      "conformal_lower": 0.85,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.464,
+        "clinical_syndromic": 0.487,
+        "data_quality": 0.049
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 40.5,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.84
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 25.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 4.17
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 45.9,
+      "wbgt_max": 40.5,
+      "forecast_wbgt_next_48h": 40.5,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-23",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 15,
+      "reported_visits_visible": 237,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 46.0,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.943,
+      "conformal_lower": 0.824,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.453,
+        "clinical_syndromic": 0.497,
+        "data_quality": 0.05
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 39.4,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.79
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 17.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 2.83
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 46.0,
+      "wbgt_max": 40.5,
+      "forecast_wbgt_next_48h": 39.4,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-24",
+      "is_event_window": true,
+      "is_observed_peak": false,
+      "observed_visits_today": 10,
+      "reported_visits_visible": 234,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 44.5,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Alert",
+      "calibrated_risk": 0.917,
+      "conformal_lower": 0.798,
+      "conformal_upper": 1.0,
+      "shap_attributions": {
+        "environmental": 0.489,
+        "clinical_syndromic": 0.459,
+        "data_quality": 0.052
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 40.0,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.82
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 10.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 1.67
+        }
+      ],
+      "recommended_action": "Activate Emergency Heat Protocols: mandatory 15-minute shaded rest per hour, mobile hydration staging, suspend heavy outdoor lifting.",
+      "responsible_role": "Incident Commander & Regional Health Officer",
+      "temp_max": 44.5,
+      "wbgt_max": 39.3,
+      "forecast_wbgt_next_48h": 40.0,
+      "reporting_latency_mean_days": 2.0
+    },
+    {
+      "as_of_date": "2024-08-25",
+      "is_event_window": false,
+      "is_observed_peak": false,
+      "observed_visits_today": 7,
+      "reported_visits_visible": 215,
+      "threshold_alert": true,
+      "threshold_metric_name": "max_temp_or_wbgt",
+      "threshold_metric_value": 44.2,
+      "threshold_cutoff": 44.0,
+      "munzir_alert": true,
+      "alert_severity": "Warning",
+      "calibrated_risk": 0.75,
+      "conformal_lower": 0.631,
+      "conformal_upper": 0.868,
+      "shap_attributions": {
+        "environmental": 0.651,
+        "clinical_syndromic": 0.279,
+        "data_quality": 0.07
+      },
+      "what_rose": [
+        {
+          "signal_type": "wbgt_forecast_48h",
+          "observed": 40.0,
+          "expected_baseline": 22.0,
+          "exceedance_ratio": 1.82
+        },
+        {
+          "signal_type": "clinical_hri_ed_visits",
+          "observed": 7.0,
+          "expected_baseline": 6.0,
+          "exceedance_ratio": 1.17
+        }
+      ],
+      "recommended_action": "Issue Proactive Heat Strain Advisory: prepare shaded respite areas, verify electrolyte stocks, adjust morning shift schedules.",
+      "responsible_role": "Site Safety & Occupational Health Officer",
+      "temp_max": 44.2,
+      "wbgt_max": 36.7,
+      "forecast_wbgt_next_48h": 40.0,
+      "reporting_latency_mean_days": 2.0
+    }
+  ],
+  "limitations": [
+    "Single Case Study: Evaluated on one historical heat dome event (N=1). Generalization requires multi-injection validation.",
+    "Reporting Delay Simulation: CDC NSSP facility reporting latency is simulated using an empirical 3-day geometric distribution (70% D+1, 20% D+2, 10% D+3).",
+    "Regional Aggregation: Outcome counts represent HHS Region 10 aggregate visits; fine-grained municipal hospital breakdown is not publicly released.",
+    "Weather Forecast Horizon: 48-hour forward forecasts utilize archived NWP model predictions without post-hoc assimilation adjustments."
+  ]
+}
