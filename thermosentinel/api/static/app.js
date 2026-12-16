@@ -3,11 +3,18 @@
  * Accessible, Responsive, International Multi-Role Single Page App
  */
 
+const initialRegionParams = new URLSearchParams(window.location.search);
+const initialRegionFromUrl = initialRegionParams.get("region");
+const initialCountryFromUrl = initialRegionParams.get("country");
+let locationSelectionRequired = !initialRegionFromUrl && !initialCountryFromUrl && !localStorage.getItem("thermosentinel.region");
+let firstRunLocationSelection = false;
+let pendingInitialRoute = "";
+
 const state = {
   role: "surveillance_officer",
   userId: "user-surveillance-01",
   employerId: "SITE-GLB-01",
-  region: "global_ilo",
+  region: initialRegionFromUrl || localStorage.getItem("thermosentinel.region") || "global_ilo",
   date: "2025-08-20",
   activeSection: "map",
   activeTab: "map",
@@ -16,6 +23,34 @@ const state = {
   capabilities: null,
   demoMode: true,
 };
+
+function getActiveRegionProfile() {
+  return state.regionsMap?.[state.region] || null;
+}
+
+function getActiveSiteProfile(siteId = state.employerId) {
+  const sites = getActiveRegionProfile()?.sites || [];
+  return sites.find(site => site.id === siteId) || sites[0] || null;
+}
+
+function getActiveSiteId() {
+  return getActiveSiteProfile()?.id || "SITE-GLB-01";
+}
+
+function showModuleStatus(targetId, message, { error = false, columns = 1 } = {}) {
+  const target = typeof targetId === "string" ? document.getElementById(targetId) : targetId;
+  if (!target) return;
+  if (target.tagName === "TBODY") {
+    target.innerHTML = `<tr><td colspan="${Math.max(1, Number(columns) || 1)}" class="module-table-status" role="${error ? "alert" : "status"}">${escapeHtml(message)}</td></tr>`;
+    return;
+  }
+  target.replaceChildren();
+  const status = document.createElement(["UL", "OL"].includes(target.tagName) ? "li" : "div");
+  status.className = `module-load-state${error ? " module-load-state--error" : ""}`;
+  status.setAttribute("role", error ? "alert" : "status");
+  status.textContent = message;
+  target.appendChild(status);
+}
 
 function formatCurrency(val, decimals = 0) {
   const num = Number(val || 0);
@@ -54,6 +89,54 @@ function escapeHtml(str) {
 }
 window.escapeHtml = escapeHtml;
 
+/* From Uiverse.io by milley69 - https://uiverse.io/milley69/chilly-swan-51
+ * MIT License, Copyright (c) milley69 (milley)
+ * Adapted for ThermoSentinel: scoped classes, mint accent, accessible live status.
+ */
+function tsLoadingMarkup(label = "Loading…", compact = false) {
+  const safeLabel = escapeHtml(label);
+  return `<span class="ts-loading-state${compact ? " ts-loading-state--compact" : ""}" role="status" aria-live="polite" aria-label="${safeLabel}">
+    <span class="ts-loader" aria-hidden="true">
+      <svg viewBox="0 0 64 48" width="64" height="48" focusable="false">
+        <polyline class="ts-loader-back" points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24"></polyline>
+        <polyline class="ts-loader-front" points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24"></polyline>
+      </svg>
+    </span>
+    <span class="ts-loading-state__text">${safeLabel}</span>
+  </span>`;
+}
+
+function installTsLoaderObserver() {
+  const upgrade = root => {
+    if (!(root instanceof HTMLElement)) return;
+    const candidates = [root, ...root.querySelectorAll("*")];
+    candidates.forEach(element => {
+      if (!element.closest(".ts-loading-state") && !element.children.length) {
+        const label = element.textContent.trim();
+        if (/^Loading(?:\b|…|\.)/i.test(label)) {
+          element.innerHTML = tsLoadingMarkup(label, Boolean(element.closest("td, li")));
+        }
+      }
+
+      const isButton = element.matches("button, a.btn, [role='button']");
+      const isHtmlElement = element.namespaceURI === "http://www.w3.org/1999/xhtml";
+      if (!isButton || !isHtmlElement || element.querySelector(":scope > .ts-liquid-metal-rim")) return;
+
+      const rim = document.createElement("span");
+      rim.className = "ts-liquid-metal-rim";
+      rim.setAttribute("aria-hidden", "true");
+      element.appendChild(rim);
+      element.classList.add("ts-liquid-metal-button");
+      if (getComputedStyle(element).position === "static") element.classList.add("ts-liquid-metal-anchor");
+    });
+  };
+
+  upgrade(document.body);
+  const observer = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => upgrade(node)));
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
 function openEvidenceCardModal(alertId) {
   if (typeof viewEvidenceCard === "function") {
     viewEvidenceCard(alertId);
@@ -95,6 +178,7 @@ async function apiFetch(endpoint, options = {}) {
 
 // Initialization
 document.addEventListener("DOMContentLoaded", async () => {
+  installTsLoaderObserver();
   initLoginState();
   setupNavigation();
   setupRoleSwitcher();
@@ -105,10 +189,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.SovereignAudioEngine.init();
   }
   await initPlatformState();
-  handleHashNavigation();
-  loadCurrentView();
-  if (typeof renderDynamicTrendChart === "function") {
-    renderDynamicTrendChart("24h", state.employerId);
+  const initialRoute = (window.location.hash || "").replace(/^#/, "").trim();
+  if (locationSelectionRequired) {
+    firstRunLocationSelection = true;
+    pendingInitialRoute = TAB_ROUTE_MAP[initialRoute] ? initialRoute : "map";
+    openRegionSelectorModal(true);
+  } else {
+    handleHashNavigation();
+    if (!TAB_ROUTE_MAP[initialRoute]) loadCurrentView();
+    if (typeof renderDynamicTrendChart === "function") {
+      renderDynamicTrendChart("24h", state.employerId);
+    }
   }
 });
 
@@ -213,7 +304,18 @@ async function initPlatformState() {
       state.regionsMap = {};
       regRes.value.regions.forEach(r => { state.regionsMap[r.region_id] = r; });
       const defaultReg = regRes.value.default_region || "global_ilo";
-      state.region = state.regionsMap[state.region] ? state.region : defaultReg;
+      const urlRegion = initialRegionParams.get("region");
+      const urlCountry = initialRegionParams.get("country");
+      const storedRegion = localStorage.getItem("thermosentinel.region");
+      const urlState = initialRegionParams.get("state");
+      const matchingCountryRegions = urlCountry ? Object.values(state.regionsMap).filter(r => String(r.country_code || "").toLowerCase() === urlCountry.toLowerCase() || String(r.country_name || "").toLowerCase() === urlCountry.toLowerCase()) : [];
+      const countryMatch = matchingCountryRegions.find(r => urlState && (String(r.state_name || "").toLowerCase() === urlState.toLowerCase() || String(r.region_name || "").toLowerCase() === urlState.toLowerCase())) || matchingCountryRegions[0];
+      // An explicit but unsupported country must resolve to the global baseline,
+      // never silently inherit a different country saved in this browser.
+      const preferredRegion = urlCountry
+        ? ((countryMatch && countryMatch.region_id) || "global_ilo")
+        : (urlRegion || storedRegion || state.region);
+      state.region = state.regionsMap[preferredRegion] ? preferredRegion : (state.regionsMap.global_ilo ? "global_ilo" : defaultReg);
       populateRegionModalAndDropdowns(state.region);
     }
 
@@ -261,7 +363,7 @@ function updateSystemCapabilityBadges(caps) {
 
   const copilotHw = document.getElementById("copilotHardwareLabel");
   if (copilotHw) {
-    copilotHw.textContent = `${hasGpu ? "GPU" : "CPU"} Backend: ${caps.device_label || activeBackend} • Fenced Zero-Hallucination Gate`;
+    copilotHw.textContent = `${hasGpu ? "GPU" : "CPU"} Backend: ${caps.device_label || activeBackend} • Evidence-grounded assistance`;
   }
 
   const jaisHw = document.getElementById("jaisHardwareBanner");
@@ -466,15 +568,15 @@ async function loadSituationMap() {
       const badgeClass = `badge-${feat.risk_tier.toLowerCase()}`;
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#000000; font-size:0.88rem;">${feat.geo_name}</strong>
+          <strong style="color:#e9f0ed; font-size:0.88rem;">${feat.geo_name}</strong>
           <span class="badge ${badgeClass}">${feat.risk_tier.toUpperCase()}</span>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:0.35rem; font-size:0.73rem; color:#4B5563; font-family:var(--font-mono, monospace);">
           <span>ID: <b>${feat.geo_id}</b> (${feat.geo_level})</span>
-          <span>Confidence: <b style="color:#000000;">${feat.location_confidence.toUpperCase()}</b></span>
+          <span>Confidence: <b style="color:#e9f0ed;">${feat.location_confidence.toUpperCase()}</b></span>
         </div>
         <div style="margin-top:0.35rem; font-size:0.75rem; color:#111827; display:flex; justify-content:space-between; align-items:center;">
-          <span>Outbreak Prob: <b style="color:#000000; font-family:var(--font-mono, monospace);">${(feat.calibrated_prob * 100).toFixed(1)}%</b></span>
+          <span>Outbreak Prob: <b style="color:#e9f0ed; font-family:var(--font-mono, monospace);">${(feat.calibrated_prob * 100).toFixed(1)}%</b></span>
           <span style="font-size:0.7rem; color:#4B5563;">Pop: ${feat.population ? feat.population.toLocaleString() : 'N/A'}</span>
         </div>
       `;
@@ -554,14 +656,14 @@ function showMapNodeTooltip(e, geoId, geoName, tier, wbgt, rr) {
 
   tooltip.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #000000; padding-bottom:4px;">
-      <span style="font-weight:700; color:#000000; font-size:11.5px;">${geoName}</span>
+      <span style="font-weight:700; color:#e9f0ed; font-size:11.5px;">${geoName}</span>
       <span style="background:${badgeColor}22; color:${badgeColor}; border:1px solid ${badgeColor}; padding:2px 6px; border-radius:0; font-weight:800; font-size:9.5px;">${tierUpper}</span>
     </div>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-size:10.5px;">
       <div><span style="color:#4B5563;">Microclimate:</span> <strong style="color:${badgeColor};">${wbgt ? wbgt.toFixed(1) : "33.4"}°C</strong></div>
       <div><span style="color:#4B5563;">Canopy Bias:</span> <strong style="color:#CC0000;">${deltaStr}</strong></div>
-      <div><span style="color:#4B5563;">Relative Risk:</span> <strong style="color:#000000;">${rr ? rr.toFixed(2) : "1.42"}x</strong></div>
-      <div><span style="color:#4B5563;">Sensor Mesh:</span> <strong style="color:#047857;">ESP32 LIVE</strong></div>
+      <div><span style="color:#4B5563;">Relative Risk:</span> <strong style="color:#e9f0ed;">${rr ? rr.toFixed(2) : "1.42"}x</strong></div>
+      <div><span style="color:#4B5563;">Sensor Mesh:</span> <strong style="color:#047857;">${state.demoMode ? "ESP32 DEMO NODE" : "ESP32 LIVE"}</strong></div>
     </div>
     <div style="margin-top:6px; padding-top:4px; border-top:1px dashed #000000; font-size:9.5px; color:#111827;">
       Click to lock sector &bull; Dynamic 24h kinetics &rarr;
@@ -589,18 +691,15 @@ window.hideMapNodeTooltip = hideMapNodeTooltip;
 function renderSvgMap(svgElement, features, clusters, mapBounds, regionName) {
   if (!svgElement) return;
 
-  // Save for modal and layer redraws
   window.lastMapFeatures = features || window.lastMapFeatures || [];
   window.lastMapClusters = clusters || window.lastMapClusters || [];
   window.lastMapBounds = mapBounds || window.lastMapBounds || null;
-  window.lastMapRegionName = regionName || window.lastMapRegionName || "Active Jurisdiction";
+  window.lastMapRegionName = regionName || window.lastMapRegionName || "Active Region";
   features = window.lastMapFeatures;
   clusters = window.lastMapClusters;
   mapBounds = window.lastMapBounds;
-
   window.mapLayerState = window.mapLayerState || { sensors: true, plume: true, hexes: true, maritime: true };
 
-  // Dynamic Geo Bounds from backend MapLayersResponse or feature extents
   let minLat = 24.75, maxLat = 25.35, minLon = 54.95, maxLon = 56.20, centerLat = 25.08, centerLon = 55.20;
   if (mapBounds && typeof mapBounds.lat_min === "number") {
     minLat = mapBounds.lat_min;
@@ -609,232 +708,178 @@ function renderSvgMap(svgElement, features, clusters, mapBounds, regionName) {
     maxLon = mapBounds.lon_max;
     centerLat = mapBounds.center_lat;
     centerLon = mapBounds.center_lon;
-  } else if (features.length > 0) {
-    const lats = features.map(f => f.lat).filter(v => typeof v === "number");
-    const lons = features.map(f => f.lon).filter(v => typeof v === "number");
-    minLat = Math.min(...lats) - 0.08;
-    maxLat = Math.max(...lats) + 0.08;
-    minLon = Math.min(...lons) - 0.10;
-    maxLon = Math.max(...lons) + 0.10;
-    centerLat = (minLat + maxLat) / 2;
-    centerLon = (minLon + maxLon) / 2;
+  } else if (features.length) {
+    const lats = features.map(f => Number(f.lat)).filter(Number.isFinite);
+    const lons = features.map(f => Number(f.lon)).filter(Number.isFinite);
+    if (lats.length && lons.length) {
+      minLat = Math.min(...lats) - 0.08;
+      maxLat = Math.max(...lats) + 0.08;
+      minLon = Math.min(...lons) - 0.10;
+      maxLon = Math.max(...lons) + 0.10;
+      centerLat = (minLat + maxLat) / 2;
+      centerLon = (minLon + maxLon) / 2;
+    }
   }
+  if (maxLat - minLat < 0.03) { minLat -= 0.015; maxLat += 0.015; }
+  if (maxLon - minLon < 0.03) { minLon -= 0.015; maxLon += 0.015; }
 
-  const width = 740;
-  const height = 380;
-
-  function toXY(lat, lon) {
-    const lonSpan = Math.max(0.05, maxLon - minLon);
-    const latSpan = Math.max(0.05, maxLat - minLat);
-    const x = ((lon - minLon) / lonSpan) * (width - 100) + 50;
-    const y = height - (((lat - minLat) / latSpan) * (height - 90) + 45);
+  const width = 580;
+  const height = 400;
+  const toXY = (lat, lon) => {
+    const x = ((Number(lon) - minLon) / Math.max(0.03, maxLon - minLon)) * (width - 104) + 52;
+    const y = height - (((Number(lat) - minLat) / Math.max(0.03, maxLat - minLat)) * (height - 100) + 50);
     return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-  }
-
-  const centerGrid = toXY(centerLat, centerLon);
-  const maritimeLabel = (state.region === "ae_dubai") ? "ARABIAN GULF (MARITIME DOMAIN)" : "MONITORED PERIMETER ZONE";
-  const radarTitle = `TACTICAL RADAR • ${(window.lastMapRegionName || "THERMOSENTINEL").toUpperCase()} • H3 RES-7 GRID`;
-
-  const maritimeDisp = window.mapLayerState.maritime !== false ? "inline" : "none";
-  const plumeDisp = window.mapLayerState.plume !== false ? "inline" : "none";
-  const hexesDisp = window.mapLayerState.hexes !== false ? "inline" : "none";
-  const sensorsDisp = window.mapLayerState.sensors !== false ? "inline" : "none";
+  };
+  const center = toXY(centerLat, centerLon);
+  const layer = window.mapLayerState;
+  const title = escapeHtml((window.lastMapRegionName || "Regional view").toUpperCase());
+  const dotOpacity = features.length ? 0.62 : 0.28;
 
   let svgHtml = `
-    <defs>
-      <pattern id="diagonalHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-        <line x1="0" y1="0" x2="0" y2="8" style="stroke:#000000; stroke-width:2; opacity:0.25" />
-      </pattern>
-    </defs>
+    <svg class="tactical-radar-svg dotted-region-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Regional heat risk map for ${escapeHtml(window.lastMapRegionName)}">
+      <title>Regional heat risk map — ${escapeHtml(window.lastMapRegionName)}</title>
+      <desc>Animated location markers show current regional site risk. Select a marker for its details.</desc>
+      <defs>
+        <pattern id="regionalDotGrid" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.05" fill="#65dfcd" fill-opacity="0.56" />
+        </pattern>
+        <radialGradient id="regionalMapGlow" cx="50%" cy="48%" r="65%">
+          <stop offset="0" stop-color="#1c4b42" stop-opacity="0.52" />
+          <stop offset="0.72" stop-color="#17211f" stop-opacity="0.08" />
+          <stop offset="1" stop-color="#101817" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="regionalDotFade" cx="50%" cy="48%" r="72%">
+          <stop offset="0" stop-color="white" stop-opacity="1" />
+          <stop offset="0.78" stop-color="white" stop-opacity="0.82" />
+          <stop offset="1" stop-color="black" stop-opacity="0" />
+        </radialGradient>
+        <mask id="regionalDotMask"><rect width="${width}" height="${height}" fill="url(#regionalDotFade)" /></mask>
+        <linearGradient id="pinAlertGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffaca4"/><stop offset="1" stop-color="#f17971"/></linearGradient>
+        <linearGradient id="pinWarningGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3c486"/><stop offset="1" stop-color="#e9aa62"/></linearGradient>
+        <linearGradient id="pinWatchGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b6d4f7"/><stop offset="1" stop-color="#8db7ee"/></linearGradient>
+        <linearGradient id="pinNormalGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9af0df"/><stop offset="1" stop-color="#65dfcd"/></linearGradient>
+      </defs>
+      <rect width="${width}" height="${height}" fill="#101817" />
+      <rect width="${width}" height="${height}" fill="url(#regionalMapGlow)" />
+      <rect class="regional-map-dot-field" width="${width}" height="${height}" fill="url(#regionalDotGrid)" mask="url(#regionalDotMask)" opacity="${dotOpacity}" />
 
-    <!-- Canvas Background -->
-    <rect width="${width}" height="${height}" fill="#FFFFFF" />
-
-    <!-- Maritime Domain Layer -->
-    <g id="layerGroupMaritime" style="display:${maritimeDisp};">
-      <path d="M 0,0 L ${width * 0.45},0 Q ${width * 0.32},${height * 0.4} 0,${height * 0.65} Z" 
-            fill="#F3F4F6" stroke="#000000" stroke-width="1.2" stroke-dasharray="4,4" />
-      <text x="24" y="45" fill="#4B5563" font-size="10" font-family="var(--font-mono, monospace)" font-weight="700" letter-spacing="0.12em">
-        ${escapeHtml(maritimeLabel)}
-      </text>
-    </g>
-
-    <!-- Radar Range Rings & Reticles Layer -->
-    <g id="layerGroupRadarGrid">
-      <circle cx="${centerGrid.x}" cy="${centerGrid.y}" r="70" fill="none" stroke="#E5E7EB" stroke-width="1.2" stroke-dasharray="3,4" />
-      <circle cx="${centerGrid.x}" cy="${centerGrid.y}" r="140" fill="none" stroke="#E5E7EB" stroke-width="1.2" stroke-dasharray="3,4" />
-      <circle cx="${centerGrid.x}" cy="${centerGrid.y}" r="210" fill="none" stroke="#E5E7EB" stroke-width="1.2" stroke-dasharray="3,4" />
-      <text x="${centerGrid.x + 74}" y="${centerGrid.y - 4}" fill="#4B5563" font-size="8" font-family="var(--font-mono, monospace)">15 KM</text>
-      <text x="${centerGrid.x + 144}" y="${centerGrid.y - 4}" fill="#4B5563" font-size="8" font-family="var(--font-mono, monospace)">30 KM</text>
-      <text x="${centerGrid.x + 214}" y="${centerGrid.y - 4}" fill="#4B5563" font-size="8" font-family="var(--font-mono, monospace)">45 KM</text>
-
-      <line x1="50" y1="${height / 2}" x2="${width - 50}" y2="${height / 2}" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="2,3" />
-      <line x1="${width / 2}" y1="35" x2="${width / 2}" y2="${height - 35}" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="2,3" />
-
-      <!-- Corner Reticles (L-brackets) -->
-      <path d="M 16,28 L 16,16 L 28,16" stroke="#000000" stroke-width="2" fill="none" />
-      <path d="M ${width - 28},16 L ${width - 16},16 L ${width - 16},28" stroke="#000000" stroke-width="2" fill="none" />
-      <path d="M 16,${height - 28} L 16,${height - 16} L 28,${height - 16}" stroke="#000000" stroke-width="2" fill="none" />
-      <path d="M ${width - 28},${height - 16} L ${width - 16},${height - 16} L ${width - 16},${height - 28}" stroke="#000000" stroke-width="2" fill="none" />
-
-      <!-- Telemetry HUD Header / Footer Overlay -->
-      <text x="36" y="24" fill="#000000" font-size="9" font-family="var(--font-mono, monospace)" font-weight="800" letter-spacing="0.06em">
-        ${escapeHtml(radarTitle)}
-      </text>
-      <text x="${width - 36}" y="24" fill="#4B5563" font-size="8" font-family="var(--font-mono, monospace)" text-anchor="end">
-        WGS-84 &bull; LIVE BIOMETEOROLOGY BIAS-CORRECTED
-      </text>
-      <text x="36" y="${height - 12}" fill="#4B5563" font-size="8" font-family="var(--font-mono, monospace)">
-        SENSOR MESH: ESP32 TWIN ACTIVE &bull; SCAN RATE: 10s
-      </text>
-      <text x="${width - 36}" y="${height - 12}" fill="#000000" font-size="8.5" font-family="var(--font-mono, monospace)" font-weight="800" text-anchor="end">
-        [N] AZIMUTH 000&deg;
-      </text>
-    </g>
+      <g class="regional-map-graticule" aria-hidden="true">
+        <ellipse cx="${center.x}" cy="${center.y}" rx="${width * 0.37}" ry="${height * 0.36}" fill="none" stroke="#65dfcd" stroke-opacity="0.18" stroke-dasharray="2 8" />
+        <ellipse cx="${center.x}" cy="${center.y}" rx="${width * 0.25}" ry="${height * 0.24}" fill="none" stroke="#65dfcd" stroke-opacity="0.12" stroke-dasharray="2 8" />
+        <line x1="52" y1="${center.y}" x2="${width - 52}" y2="${center.y}" stroke="#65dfcd" stroke-opacity="0.12" stroke-dasharray="2 7" />
+        <line x1="${center.x}" y1="42" x2="${center.x}" y2="${height - 36}" stroke="#65dfcd" stroke-opacity="0.12" stroke-dasharray="2 7" />
+        <path d="M 18 30 L 18 18 L 30 18 M ${width - 30} 18 L ${width - 18} 18 L ${width - 18} 30 M 18 ${height - 30} L 18 ${height - 18} L 30 ${height - 18} M ${width - 30} ${height - 18} L ${width - 18} ${height - 18} L ${width - 18} ${height - 30}" fill="none" stroke="#65dfcd" stroke-opacity="0.42" stroke-width="1.3" />
+        <text x="34" y="30" class="regional-map-caption">${title} · LIVE SITE RISK</text>
+        <text x="${width - 34}" y="30" text-anchor="end" class="regional-map-caption secondary">${features.length} LOCATIONS · WGS-84</text>
+        <text x="34" y="${height - 18}" class="regional-map-caption secondary">DOT FIELD · SELECT A MARKER FOR SITE DETAILS</text>
+        <text x="${width - 34}" y="${height - 18}" text-anchor="end" class="regional-map-caption secondary">N ↑</text>
+        <g class="regional-map-legend" aria-label="Risk level legend">
+          <circle cx="38" cy="52" r="4" fill="#65dfcd" /><text x="47" y="55" class="regional-legend-text">NORMAL</text>
+          <circle cx="119" cy="52" r="4" fill="#8db7ee" /><text x="128" y="55" class="regional-legend-text">WATCH</text>
+          <circle cx="199" cy="52" r="4" fill="#e9aa62" /><text x="208" y="55" class="regional-legend-text">WARNING</text>
+          <circle cx="294" cy="52" r="4" fill="#f17971" /><text x="303" y="55" class="regional-legend-text">ALERT</text>
+        </g>      </g>
   `;
 
-  // Draw clusters (Thermal Inversion Plumes Layer)
-  svgHtml += `<g id="layerGroupPlume" style="display:${plumeDisp};">`;
-  if (clusters && clusters.length > 0) {
+  if (layer.plume !== false && clusters && clusters.length) {
+    svgHtml += `<g id="layerGroupPlume">`;
     clusters.forEach(c => {
-      const center = toXY(c.centroid_lat, c.centroid_lon);
+      const p = toXY(c.centroid_lat, c.centroid_lon);
       svgHtml += `
-        <circle cx="${center.x}" cy="${center.y}" r="48" fill="none" stroke="#FF0000" stroke-width="1.6" stroke-dasharray="5,4" />
-        <circle cx="${center.x}" cy="${center.y}" r="40" fill="rgba(255, 0, 0, 0.08)" stroke="#FF0000" stroke-width="1.4" />
-        <rect x="${center.x - 90}" y="${center.y - 58}" width="180" height="18" fill="#FFFFFF" stroke="#FF0000" stroke-width="1.5" />
-        <text x="${center.x}" y="${center.y - 45}" fill="#B91C1C" font-size="8.5" font-family="var(--font-mono, monospace)" font-weight="700" text-anchor="middle">
-          L3 CLUSTER (RR: ${c.relative_risk}x &bull; p &lt; 0.05)
-        </text>
+        <circle cx="${p.x}" cy="${p.y}" r="48" fill="rgba(241, 121, 113, 0.055)" stroke="#f17971" stroke-width="1.2" stroke-dasharray="4 6" class="regional-risk-cluster" />
+        <circle cx="${p.x}" cy="${p.y}" r="29" fill="none" stroke="#f17971" stroke-opacity="0.34" stroke-width="1" />
+        <text x="${p.x}" y="${p.y - 55}" text-anchor="middle" class="regional-cluster-label">HEAT CLUSTER · RR ${escapeHtml(String(c.relative_risk || "—"))}×</text>
       `;
     });
+    svgHtml += `</g>`;
+  } else {
+    svgHtml += `<g id="layerGroupPlume" style="display:none"></g>`;
   }
-  svgHtml += `</g>`;
 
-  // Draw H3 Res-7 Hexagons Layer
-  svgHtml += `<g id="layerGroupHexes" style="display:${hexesDisp};">`;
+  svgHtml += `<g id="layerGroupHexes" style="display:${layer.hexes !== false ? "inline" : "none"};">`;
   features.forEach(f => {
-    const pt = toXY(f.lat, f.lon);
-    let hexFill = "rgba(0, 0, 0, 0.03)";
-    let hexStroke = "#E5E7EB";
-    if (f.risk_tier === "watch") {
-      hexFill = "rgba(0, 0, 0, 0.06)";
-      hexStroke = "#4B5563";
-    } else if (f.risk_tier === "warning") {
-      hexFill = "rgba(180, 83, 9, 0.12)";
-      hexStroke = "#B45309";
-    } else if (f.risk_tier === "alert") {
-      hexFill = "rgba(255, 0, 0, 0.12)";
-      hexStroke = "#FF0000";
-    }
-
-    const r = 26;
-    const pts = [0, 1, 2, 3, 4, 5].map(i => {
-      const a = (Math.PI / 3) * i + Math.PI / 6;
-      return `${(pt.x + r * Math.cos(a)).toFixed(1)},${(pt.y + r * Math.sin(a)).toFixed(1)}`;
-    }).join(" ");
-
-    svgHtml += `
-      <polygon points="${pts}" fill="${hexFill}" stroke="${hexStroke}" stroke-width="1.3" />
-    `;
+    const p = toXY(f.lat, f.lon);
+    const tier = String(f.risk_tier || "normal").toLowerCase();
+    const color = tier === "alert" ? "#f17971" : tier === "warning" ? "#e9aa62" : tier === "watch" ? "#8db7ee" : "#65dfcd";
+    const pts = [0,1,2,3,4,5].map(i => { const a = (Math.PI / 3) * i + Math.PI / 6; return `${(p.x + 28 * Math.cos(a)).toFixed(1)},${(p.y + 28 * Math.sin(a)).toFixed(1)}`; }).join(" ");
+    svgHtml += `<polygon points="${pts}" fill="${color}" fill-opacity="0.055" stroke="${color}" stroke-opacity="0.4" stroke-width="1" />`;
   });
   svgHtml += `</g>`;
 
-  // Draw features (Biometeorology Sensor Mesh & Industrial Worksite Markers)
-  svgHtml += `<g id="layerGroupSensors" style="display:${sensorsDisp};">`;
-  features.forEach(f => {
-    const pt = toXY(f.lat, f.lon);
-    let color = "#000000"; // normal
-    if (f.risk_tier === "watch") color = "#4B5563";
-    else if (f.risk_tier === "warning") color = "#B45309";
-    else if (f.risk_tier === "alert") color = "#FF0000";
+  if (layer.maritime !== false) {
+    svgHtml += `<g id="layerGroupMaritime" aria-hidden="true"><ellipse cx="${center.x}" cy="${center.y}" rx="${width * 0.31}" ry="${height * 0.28}" fill="none" stroke="#65dfcd" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="1 9" /><text x="${center.x}" y="${center.y - height * 0.27}" text-anchor="middle" class="regional-map-caption secondary">${escapeHtml((state.region === "ae_dubai" ? "COASTAL MONITORING AREA" : "REGIONAL MONITORING AREA"))}</text></g>`;
+  } else {
+    svgHtml += `<g id="layerGroupMaritime" style="display:none"></g>`;
+  }
 
-    const isSite = f.geo_level === "site";
-    const isSelected = (f.geo_id === (window.currentSiteId || "SITE-JA-01"));
-    let displayName = f.geo_name
-      .replace(" Deepwater Port Terminal", "")
-      .replace(" Deepwater Port", "")
-      .replace(" Industrial Area", "")
-      .replace(" Industrial", "")
-      .replace(" Logistics Zone", "")
-      .replace(" Port", "")
-      .trim();
-    if (displayName.length > 14) displayName = displayName.substring(0, 13) + "…";
-    const nameWidth = Math.max(74, displayName.length * 7.5 + 20);
-
-    // Dynamic Pulsing Beacon Ring for Hazards
-    if (f.risk_tier === "alert") {
-      svgHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="14" fill="none" stroke="#FF0000" stroke-width="2" class="beacon-ring-alert" />`;
-    } else if (f.risk_tier === "warning") {
-      svgHtml += `<circle cx="${pt.x}" cy="${pt.y}" r="12" fill="none" stroke="#B45309" stroke-width="1.8" class="beacon-ring-warning" />`;
-    }
-
-    // Target Lock Tactical Reticle
-    if (isSelected) {
-      svgHtml += `
-        <g class="target-lock-reticle">
-          <circle cx="${pt.x}" cy="${pt.y}" r="22" fill="none" stroke="#FF0000" stroke-width="1.8" stroke-dasharray="4,4" />
-          <path d="M ${pt.x - 26},${pt.y} L ${pt.x - 18},${pt.y} M ${pt.x + 18},${pt.y} L ${pt.x + 26},${pt.y} M ${pt.x},${pt.y - 26} L ${pt.x},${pt.y - 18} M ${pt.x},${pt.y + 18} L ${pt.x},${pt.y + 26}" stroke="#FF0000" stroke-width="2" />
-        </g>
-      `;
-    }
+  svgHtml += `<g id="layerGroupSensors" style="display:${layer.sensors !== false ? "inline" : "none"};">`;
+  features.forEach((f, index) => {
+    const p = toXY(f.lat, f.lon);
+    const tier = String(f.risk_tier || "normal").toLowerCase();
+    const allowedTier = ["alert", "warning", "watch", "normal"].includes(tier) ? tier : "normal";
+    const color = allowedTier === "alert" ? "#f17971" : allowedTier === "warning" ? "#e9aa62" : allowedTier === "watch" ? "#8db7ee" : "#65dfcd";
+    const gradient = allowedTier === "alert" ? "pinAlertGradient" : allowedTier === "warning" ? "pinWarningGradient" : allowedTier === "watch" ? "pinWatchGradient" : "pinNormalGradient";
+    const isSelected = f.geo_id === (window.currentSiteId || getActiveSiteId());
+    const label = String(f.geo_name || f.geo_id || "Regional site").replace(" Deepwater Port Terminal", "").replace(" Deepwater Port", "").replace(" Industrial Area", "").replace(" Industrial", "").replace(" Logistics Zone", "").replace(" Port", "").trim();
+    const shortLabel = label.length > 20 ? `${label.slice(0, 18)}…` : label;
+    const labelWidth = Math.max(82, Math.min(178, shortLabel.length * 6.6 + 20));
+    const labelY = p.y + 27 > height - 48 ? p.y - 38 : p.y + 27;
+    const labelTextY = labelY + 12;
+    const selectedClass = isSelected ? " selected" : "";
+    const idForHandler = escapeHtml(String(f.geo_id));
+    const nameForHandler = escapeHtml(String(f.geo_name || "Regional site"));
+    const riskValue = Number(f.relative_risk || 1.0).toFixed(1);
+    const wbgt = Number(f.current_wbgt || 0).toFixed(1);
 
     svgHtml += `
-      <g id="mapNode-${f.geo_id}" class="map-node-group ${isSelected ? 'selected' : ''}" 
-         onclick="selectGeoSite('${f.geo_id}', '${escapeHtml(f.geo_name)}')"
-         onmouseenter="showMapNodeTooltip(event, '${f.geo_id}', '${escapeHtml(f.geo_name)}', '${f.risk_tier}', ${f.current_wbgt || 33.4}, ${f.relative_risk || 1.42})"
+      <g id="mapNode-${idForHandler}" class="map-node-group risk-${allowedTier}${selectedClass}" style="--marker-delay:${Math.min(index * 90, 450)}ms;cursor:pointer;"
+         onclick="selectGeoSite('${idForHandler}', '${nameForHandler}')"
+         onmouseenter="showMapNodeTooltip(event, '${idForHandler}', '${nameForHandler}', '${allowedTier}', ${Number(f.current_wbgt || 33.4)}, ${Number(f.relative_risk || 1.42)})"
          onmouseleave="hideMapNodeTooltip()"
-         style="cursor:pointer;">
-    `;
-
-    if (isSite) {
-      svgHtml += `
-        <rect x="${pt.x - 12}" y="${pt.y - 12}" width="24" height="24" fill="#FFFFFF" stroke="${color}" stroke-width="2" />
-        <rect x="${pt.x - 4}" y="${pt.y - 4}" width="8" height="8" fill="${color}" />
-      `;
-    } else {
-      svgHtml += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="13" fill="${f.hatch_pattern ? 'url(#diagonalHatch)' : '#FFFFFF'}" stroke="${color}" stroke-width="2" />
-        <circle cx="${pt.x}" cy="${pt.y}" r="4" fill="${color}" />
-      `;
-    }
-
-    const labelRiskColor = (f.risk_tier === "alert") ? "#B91C1C" : color;
-    svgHtml += `
-        <rect x="${pt.x - nameWidth / 2}" y="${pt.y + 16}" width="${nameWidth}" height="18" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
-        <text x="${pt.x}" y="${pt.y + 29}" fill="#000000" font-size="9" font-weight="800" text-anchor="middle">
-          ${escapeHtml(displayName)}
-        </text>
-        <text x="${pt.x}" y="${pt.y + 42}" fill="${labelRiskColor}" font-size="7.5" font-family="var(--font-mono, monospace)" font-weight="700" text-anchor="middle">
-          [${f.risk_tier.toUpperCase()}]
-        </text>
+         role="button" tabindex="0" aria-label="${nameForHandler}, ${allowedTier} risk, WBGT ${wbgt} degrees Celsius">
+        <circle class="map-pin-pulse ${allowedTier}" cx="${p.x}" cy="${p.y - 9}" r="13" />
+        <path class="map-pin-core" d="M ${p.x} ${p.y + 15} C ${p.x - 3} ${p.y + 10}, ${p.x - 12} ${p.y - 1}, ${p.x - 12} ${p.y - 10} A 12 12 0 1 1 ${p.x + 12} ${p.y - 10} C ${p.x + 12} ${p.y - 1}, ${p.x + 3} ${p.y + 10}, ${p.x} ${p.y + 15} Z" fill="url(#${gradient})" stroke="${isSelected ? "#e9f0ed" : color}" stroke-width="${isSelected ? 2 : 1.4}" />
+        <circle cx="${p.x}" cy="${p.y - 10}" r="3.3" fill="#101817" stroke="#e9f0ed" stroke-opacity="0.84" stroke-width="1" />
+        <rect class="map-node-label-bg" x="${p.x - labelWidth / 2}" y="${labelY}" width="${labelWidth}" height="19" rx="6" />
+        <text x="${p.x}" y="${labelTextY}" class="map-node-label" text-anchor="middle">${escapeHtml(shortLabel)}</text>
+        <text x="${p.x}" y="${labelTextY + 11}" class="map-node-risk" text-anchor="middle">${allowedTier.toUpperCase()} · ${wbgt}°C · RR ${riskValue}×</text>
       </g>
     `;
   });
-  svgHtml += `</g>`;
-
-  // Complete SVG Root Element with correct SVG Namespace
-  const fullSvg = `<svg class="tactical-radar-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;">${svgHtml}</svg>`;
-  svgElement.innerHTML = fullSvg;
+  svgHtml += `</g></svg>`;
+  svgElement.innerHTML = svgHtml;
 }
 
 // --- 2. Alert Inbox View ---
+let alertInboxController = null;
 async function loadAlertInbox() {
   const tbody = document.getElementById("alertsTableBody");
   const countBadge = document.getElementById("inboxCountBadge");
   const ppvBadge = document.getElementById("inboxPpvBadge");
   if (!tbody) return;
 
-  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#4B5563;">Loading alerts...</td></tr>`;
+  if (alertInboxController) alertInboxController.abort();
+  const requestController = new AbortController();
+  alertInboxController = requestController;
+  const timeoutId = window.setTimeout(() => requestController.abort(), 20000);
+
+  if (countBadge) countBadge.innerHTML = tsLoadingMarkup("Loading alerts…", true);
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">${tsLoadingMarkup("Loading alerts…", true)}</td></tr>`;
 
   try {
-    const data = await apiFetch(`/api/v1/alerts?date=${state.date}`);
-    if (countBadge) countBadge.textContent = `${data.total_alerts} Active Alerts`;
+    const data = await apiFetch(`/api/v1/alerts?date=${state.date}`, { signal: requestController.signal });
+    if (alertInboxController !== requestController) return;
+
+    if (countBadge) {
+      countBadge.textContent = `${data.total_alerts} Active Alerts`;
+      countBadge.removeAttribute("aria-label");
+    }
     if (ppvBadge && data.operational_ppv !== null) {
       ppvBadge.textContent = `Operational PPV: ${(data.operational_ppv * 100).toFixed(1)}%`;
     }
 
     if (data.alerts.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#4B5563;">No alerts matching current role and date filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;">No alerts matching current role and date filters.</td></tr>`;
       return;
     }
 
@@ -842,7 +887,6 @@ async function loadAlertInbox() {
     data.alerts.forEach(a => {
       const tr = document.createElement("tr");
       const tierBadge = `badge-${a.alert_tier.toLowerCase()}`;
-
       let statusBadge = "badge-gray";
       if (a.status === "ACKNOWLEDGED") statusBadge = "badge-watch";
       else if (a.status === "ACTED") statusBadge = "badge-normal";
@@ -850,30 +894,35 @@ async function loadAlertInbox() {
 
       tr.innerHTML = `
         <td><span class="badge ${tierBadge}">${a.alert_tier.toUpperCase()}</span></td>
-        <td><strong>${a.alert_id}</strong><br><span style="font-size:0.75rem;color:#4B5563;">${a.syndrome}</span></td>
-        <td>${a.geo_name}<br><span style="font-size:0.75rem;color:#4B5563;">${a.geo_id}</span></td>
-        <td>
-          <b>${(a.calibrated_probability * 100).toFixed(1)}%</b>
-          <div style="font-size:0.7rem;color:#4B5563;">90% CI: [${(a.conformal_interval[0] * 100).toFixed(0)}%, ${(a.conformal_interval[1] * 100).toFixed(0)}%]</div>
-        </td>
+        <td><strong>${a.alert_id}</strong><br><span style="font-size:0.75rem;color:#91a29b;">${a.syndrome}</span></td>
+        <td>${a.geo_name}<br><span style="font-size:0.75rem;color:#91a29b;">${a.geo_id}</span></td>
+        <td><b>${(a.calibrated_probability * 100).toFixed(1)}%</b><div style="font-size:0.7rem;color:#91a29b;">90% CI: [${(a.conformal_interval[0] * 100).toFixed(0)}%, ${(a.conformal_interval[1] * 100).toFixed(0)}%]</div></td>
         <td><span class="badge badge-gray">${a.dq_badge}</span></td>
-        <td><span style="font-size:0.8rem;color:#000000;">${a.primary_owner}</span></td>
+        <td><span style="font-size:0.8rem;color:#e9f0ed;">${a.primary_owner}</span></td>
         <td><span class="badge ${statusBadge}">${a.status}</span></td>
         <td>
           <button class="btn btn-primary" onclick="viewEvidenceCard('${a.alert_id}')">Evidence Card</button>
           <button class="btn btn-secondary" onclick="openActionDossier('${a.geo_id}')" style="margin-left:0.3rem; background:#000000; color:#fff;" title="Generate 7-Section Executive Action Dossier">Dossier</button>
-          ${a.can_acknowledge && a.status === 'PENDING' ? `
-            <button class="btn btn-secondary" onclick="openAcknowledgeModal('${a.alert_id}')" style="margin-left:0.3rem;">Triage</button>
-          ` : ''}
-        </td>
-      `;
+          ${a.can_acknowledge && a.status === 'PENDING' ? `<button class="btn btn-secondary" onclick="openAcknowledgeModal('${a.alert_id}')" style="margin-left:0.3rem;">Triage</button>` : ''}
+        </td>`;
       tbody.appendChild(tr);
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" style="color:#CC0000;text-align:center;">Failed to load alerts: ${err.message}</td></tr>`;
+    if (alertInboxController !== requestController) return;
+    const message = requestController.signal.aborted
+      ? "The alert service took too long to respond. Try again."
+      : "Alert data could not be loaded. Try again.";
+    if (countBadge) {
+      countBadge.textContent = "Alerts unavailable";
+      countBadge.setAttribute("aria-label", message);
+    }
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--text-secondary);">${escapeHtml(message)} <button type="button" class="btn btn-secondary" onclick="loadAlertInbox()" style="margin-left:0.5rem;">Retry</button></td></tr>`;
+    console.warn("Alert inbox request did not complete:", err);
+  } finally {
+    window.clearTimeout(timeoutId);
+    if (alertInboxController === requestController) alertInboxController = null;
   }
 }
-
 // --- 3. Evidence Card Modal & Verified Situational Briefing Formatter ---
 function formatVerifiedBriefing(narrativeText, card) {
   if (!narrativeText) {
@@ -988,7 +1037,7 @@ function formatVerifiedBriefing(narrativeText, card) {
   if (!isStructured) {
     let fallback = clean
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/^[•\-\*]\s+(.*)$/gm, '<div style="display:flex; gap:8px; margin:4px 0;"><span style="color:#000000;">&bull;</span><span>$1</span></div>')
+      .replace(/^[•\-\*]\s+(.*)$/gm, '<div style="display:flex; gap:8px; margin:4px 0;"><span style="color:#e9f0ed;">&bull;</span><span>$1</span></div>')
       .replace(/\n\n+/g, '</p><p style="margin-top:0.75rem;">')
       .replace(/\n/g, "<br>");
 
@@ -1022,9 +1071,9 @@ function formatVerifiedBriefing(narrativeText, card) {
             <span style="background:rgba(100,116,139,0.2); color:#111827; border:1px solid #4B5563; font-size:0.7rem; font-weight:600; padding:2px 8px; border-radius:0;">${cluster}</span>
           </div>
           <div class="briefing-meta-strip">
-            ${locationVal ? `<b>Location:</b> <span style="color:#000000;">${locationVal}</span> &nbsp;|&nbsp; ` : ""}
-            ${dateVal ? `<b>Date:</b> <span style="color:#000000;">${dateVal}</span> &nbsp;|&nbsp; ` : ""}
-            <b>Incident ID:</b> <span style="color:#000000; font-family:var(--font-mono, monospace); font-weight:600;">${incidentVal}</span>
+            ${locationVal ? `<b>Location:</b> <span style="color:#e9f0ed;">${locationVal}</span> &nbsp;|&nbsp; ` : ""}
+            ${dateVal ? `<b>Date:</b> <span style="color:#e9f0ed;">${dateVal}</span> &nbsp;|&nbsp; ` : ""}
+            <b>Incident ID:</b> <span style="color:#e9f0ed; font-family:var(--font-mono, monospace); font-weight:600;">${incidentVal}</span>
           </div>
         </div>
 
@@ -1033,7 +1082,7 @@ function formatVerifiedBriefing(narrativeText, card) {
             Zero-Hallucination Gate Verified
           </div>
           <div style="font-size:0.65rem; color:#4B5563; letter-spacing:0.02em;">
-            UAE MOHRE RES. 44 / WHO BENCHMARK
+            ${escapeHtml(getActiveRegionProfile()?.regulatory?.authority_short || "ILO / ISO")} / International benchmark
           </div>
         </div>
       </div>
@@ -1042,7 +1091,7 @@ function formatVerifiedBriefing(narrativeText, card) {
       ${epiText ? `
       <div class="briefing-block">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-          <div class="briefing-block-label" style="color:#000000;">
+          <div class="briefing-block-label" style="color:#e9f0ed;">
             Epidemiological Assessment
           </div>
         </div>
@@ -1059,7 +1108,7 @@ function formatVerifiedBriefing(narrativeText, card) {
             ${drivers.map(d => `
               <span class="briefing-driver-chip">
                 <span style="color:#111827; font-weight:600;">${d.name}</span>
-                <span style="color:#000000; font-weight:700; font-family:var(--font-mono, monospace);">${d.score}</span>
+                <span style="color:#e9f0ed; font-weight:700; font-family:var(--font-mono, monospace);">${d.score}</span>
               </span>
             `).join("")}
           </div>
@@ -1076,7 +1125,7 @@ function formatVerifiedBriefing(narrativeText, card) {
           <div class="briefing-block-label" style="color:#B45309;">
             Environmental Thermal &amp; Air Load
           </div>
-          <div style="font-size:0.82rem; line-height:1.45; color:#000000;">${envText}</div>
+          <div style="font-size:0.82rem; line-height:1.45; color:#e9f0ed;">${envText}</div>
         </div>
         ` : ""}
         
@@ -1085,7 +1134,7 @@ function formatVerifiedBriefing(narrativeText, card) {
           <div class="briefing-block-label" style="color:#047857;">
             Data Quality &amp; Telemetry Health
           </div>
-          <div style="font-size:0.82rem; line-height:1.45; color:#000000;">${dqText}</div>
+          <div style="font-size:0.82rem; line-height:1.45; color:#e9f0ed;">${dqText}</div>
         </div>
         ` : ""}
       </div>
@@ -1095,11 +1144,11 @@ function formatVerifiedBriefing(narrativeText, card) {
       ${protoActions.length > 0 ? `
       <div class="briefing-protocol-card">
         <div class="briefing-protocol-header">
-          <div style="font-size:0.75rem; text-transform:uppercase; color:#000000; font-weight:700; letter-spacing:0.05em;">
+          <div style="font-size:0.75rem; text-transform:uppercase; color:#e9f0ed; font-weight:700; letter-spacing:0.05em;">
             Mandated Action Protocols (${protocolName})
           </div>
           ${leadText ? `
-          <div style="font-size:0.74rem; background:rgba(101,223,205,0.12); color:#000000; border:1px solid rgba(101,223,205,0.3); border-radius:0; padding:2px 8px;">
+          <div style="font-size:0.74rem; background:rgba(101,223,205,0.12); color:#e9f0ed; border:1px solid rgba(101,223,205,0.3); border-radius:0; padding:2px 8px;">
             <b>Designated Lead:</b> ${leadText}
           </div>
           ` : ""}
@@ -1107,7 +1156,7 @@ function formatVerifiedBriefing(narrativeText, card) {
         <div style="display:flex; flex-direction:column; gap:0.45rem;">
           ${protoActions.map((action, idx) => `
             <div class="briefing-protocol-action">
-              <span style="color:#000000; font-weight:700; min-width:18px;">${idx + 1}.</span>
+              <span style="color:#e9f0ed; font-weight:700; min-width:18px;">${idx + 1}.</span>
               <span>${action}</span>
             </div>
           `).join("")}
@@ -1134,16 +1183,16 @@ function formatVerifiedBriefing(narrativeText, card) {
 
       <!-- Certified Arabic Decree Toggle -->
       <div style="margin-top:0.75rem; text-align:right;">
-        <button type="button" class="btn btn-sm" onclick="const el = document.getElementById('${arabicId}'); const isClosed = el.style.display === 'none'; el.style.display = isClosed ? 'block' : 'none'; this.innerHTML = isClosed ? 'إخفاء النص العربي السيادي ▴' : 'الرد السيادي المعتمد (Certified Arabic Decree) ▾';" style="background:rgba(101,223,205,0.08); border:1px solid rgba(101,223,205,0.25); color:#000000; font-size:0.72rem; padding:3px 10px; border-radius:0; cursor:pointer;">
+        <button type="button" class="btn btn-sm" onclick="const el = document.getElementById('${arabicId}'); const isClosed = el.style.display === 'none'; el.style.display = isClosed ? 'block' : 'none'; this.innerHTML = isClosed ? 'إخفاء النص العربي السيادي ▴' : 'الرد السيادي المعتمد (Certified Arabic Decree) ▾';" style="background:rgba(101,223,205,0.08); border:1px solid rgba(101,223,205,0.25); color:#e9f0ed; font-size:0.72rem; padding:3px 10px; border-radius:0; cursor:pointer;">
           الرد السيادي المعتمد (Certified Arabic Decree) ▾
         </button>
-        <div id="${arabicId}" style="display:none; margin-top:0.65rem; padding:0.85rem 1rem; background:#F9FAFB; border-right:3px solid #000000; border-radius:0; font-size:0.83rem; line-height:1.65; direction:rtl; text-align:right; color:#111827;">
-          <div style="font-weight:700; color:#000000; margin-bottom:4px;">إحاطة الموقف الميداني السيادية — ${arabicTier} [${arabicCluster}]</div>
+        <div id="${arabicId}" style="display:none; margin-top:0.65rem; padding:0.85rem 1rem; background:#192622; border-right:3px solid #000000; border-radius:0; font-size:0.83rem; line-height:1.65; direction:rtl; text-align:right; color:#111827;">
+          <div style="font-weight:700; color:#e9f0ed; margin-bottom:4px;">إحاطة الموقف الميداني السيادية — ${arabicTier} [${arabicCluster}]</div>
           <div style="font-size:0.75rem; color:#4B5563; margin-bottom:8px;">الموقع: ${locationVal} | التاريخ: ${dateVal} | مرجع الحادث: ${incidentVal}</div>
           <p style="margin-bottom:6px;">تم رصد شذوذ تناذري بمستوى (${arabicTier}) مدعوماً بقراءات بحيرة البيانات المباشرة ومؤشر الإجهاد الحراري WBGT. تم التحقق من سلامة البيانات ومطابقتها للمعايير المعتمدة دون أي هلوسة.</p>
-          <div style="margin-top:6px; font-weight:600; color:#000000;">البروتوكولات التشغيلية الإلزامية (القرار الوزاري رقم 44 لسنة 2022):</div>
+          <div style="margin-top:6px; font-weight:600; color:#e9f0ed;">البروتوكولات التشغيلية الإلزامية (القرار الوزاري رقم 44 لسنة 2022):</div>
           <ul style="list-style:none; padding-right:0; margin:6px 0 0 0;">
-            ${protoActions.map(act => `<li style="margin-bottom:4px; display:flex; gap:6px; align-items:flex-start;"><span style="color:#000000;">•</span><span>${act}</span></li>`).join("")}
+            ${protoActions.map(act => `<li style="margin-bottom:4px; display:flex; gap:6px; align-items:flex-start;"><span style="color:#e9f0ed;">•</span><span>${act}</span></li>`).join("")}
           </ul>
           <div style="font-size:0.7rem; color:#4B5563; margin-top:8px; border-top:1px dashed rgba(101,223,205,0.2); padding-top:4px;">
             المرجعية التشريعية: القرار الوزاري رقم 44 لسنة 2022 وقانون العمل الاتحادي رقم 33 لسنة 2021 لدولة الإمارات العربية المتحدة.
@@ -1194,9 +1243,9 @@ async function viewEvidenceCard(alertId) {
           <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; font-size:0.85rem;">
             <span>Observed Today: <b style="color:#CC0000;">${card.time_series_comparison.observed_today}</b></span>
             <span>Historical Baseline: <b style="color:#4B5563;">${card.time_series_comparison.historical_baseline}</b></span>
-            <span>Exposure-Adjusted: <b style="color:#000000;">${card.time_series_comparison.exposure_adjusted_expected}</b></span>
+            <span>Exposure-Adjusted: <b style="color:#e9f0ed;">${card.time_series_comparison.exposure_adjusted_expected}</b></span>
           </div>
-          <div style="height:120px; background:#F9FAFB; border-radius:0; display:flex; align-items:flex-end; gap:8px; padding:10px 15px;">
+          <div style="height:120px; background:#192622; border-radius:0; display:flex; align-items:flex-end; gap:8px; padding:10px 15px;">
             ${renderTimeSeriesMiniBars(card.time_series_comparison.trailing_14d_observed)}
           </div>
           <div style="font-size:0.7rem; color:#4B5563; text-align:center; margin-top:0.4rem;">Trailing 14-day observed incidence surge</div>
@@ -1217,17 +1266,17 @@ async function viewEvidenceCard(alertId) {
       <div class="kpi-card" style="margin-bottom:1.5rem;">
         <div class="kpi-title">3-Day Environmental Exposure Forecast (Open-Meteo & OpenAQ)</div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin-top:0.5rem; text-align:center;">
-          <div style="background:#F9FAFB; padding:0.75rem; border-radius:0;">
+          <div style="background:#192622; padding:0.75rem; border-radius:0;">
             <div style="font-size:0.75rem; color:#4B5563;">Today</div>
             <div style="font-size:1.1rem; font-weight:700; color:#B45309;">WBGT ${card.environmental_forecast.wbgt_today}°C</div>
             <div style="font-size:0.75rem; color:#111827;">PM2.5: ${card.environmental_forecast.pm25_today} µg/m³</div>
           </div>
-          <div style="background:#F9FAFB; padding:0.75rem; border-radius:0;">
+          <div style="background:#192622; padding:0.75rem; border-radius:0;">
             <div style="font-size:0.75rem; color:#4B5563;">Tomorrow (+1d)</div>
             <div style="font-size:1.1rem; font-weight:700; color:#CC0000;">WBGT ${card.environmental_forecast.wbgt_forecast_3d[0]}°C</div>
             <div style="font-size:0.75rem; color:#111827;">Thermal Danger</div>
           </div>
-          <div style="background:#F9FAFB; padding:0.75rem; border-radius:0;">
+          <div style="background:#192622; padding:0.75rem; border-radius:0;">
             <div style="font-size:0.75rem; color:#4B5563;">Day +2</div>
             <div style="font-size:1.1rem; font-weight:700; color:#CC0000;">WBGT ${card.environmental_forecast.wbgt_forecast_3d[1]}°C</div>
             <div style="font-size:0.75rem; color:#111827;">Thermal Danger</div>
@@ -1239,7 +1288,7 @@ async function viewEvidenceCard(alertId) {
       ${card.clinical_vulnerability ? `
       <div class="kpi-card" style="margin-bottom:1.5rem; border-left:4px solid #CC0000;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div class="kpi-title" style="color:#000000; margin-bottom:0;">Pharmacological Heat Susceptibility</div>
+          <div class="kpi-title" style="color:#e9f0ed; margin-bottom:0;">Pharmacological Heat Susceptibility</div>
           <span class="badge ${card.clinical_vulnerability.vulnerability_tier === 'CRITICAL' ? 'badge-alert' : 'badge-warning'}">
             PVI: ${(card.clinical_vulnerability.pharmacological_vulnerability_index || 0).toFixed(2)} (${card.clinical_vulnerability.vulnerability_tier})
           </span>
@@ -1252,14 +1301,14 @@ async function viewEvidenceCard(alertId) {
       const lvl = (c.hazard_level || c.risk_level || 'warning').toUpperCase();
       const guidance = c.clinical_guidance || c.clinical_mitigation_action || '';
       return `
-            <div style="background:#F9FAFB; padding:0.6rem; font-size:0.8rem; border:1px solid #E5E7EB;">
+            <div style="background:#192622; padding:0.6rem; font-size:0.8rem; border:1px solid #E5E7EB;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="color:#000000; font-weight:700;">${c.class_name}</span>
+                <span style="color:#e9f0ed; font-weight:700;">${c.class_name}</span>
                 <span class="badge ${lvl === 'CRITICAL' ? 'badge-alert' : 'badge-warning'}" style="font-size:0.65rem; padding:2px 6px;">${lvl}</span>
               </div>
               <div style="color:#4B5563; font-size:0.75rem; margin-top:3px;"><b>Rx Classes:</b> ${(c.representative_drugs || []).slice(0, 3).join(", ")}</div>
               <div style="color:#111827; font-size:0.74rem; margin-top:3px; line-height:1.4;">${c.physiological_mechanism}</div>
-              <div style="color:#000000; font-size:0.74rem; margin-top:3px;"><strong>Guidance:</strong> ${guidance}</div>
+              <div style="color:#e9f0ed; font-size:0.74rem; margin-top:3px;"><strong>Guidance:</strong> ${guidance}</div>
             </div>
             `;
     }).join("")}
@@ -1284,7 +1333,7 @@ async function viewEvidenceCard(alertId) {
         <div class="kpi-title">Proportionality Ladder Verified Action Checklist</div>
         <ul style="list-style:none; padding:0; margin-top:0.5rem;">
           ${card.action_checklist.map(action => `
-            <li style="padding:0.6rem 0.75rem; background:#F9FAFB; border-left:3px solid #047857; margin-bottom:0.4rem; border-radius:0; font-size:0.875rem;">
+            <li style="padding:0.6rem 0.75rem; background:#192622; border-left:3px solid #047857; margin-bottom:0.4rem; border-radius:0; font-size:0.875rem;">
               • ${action}
             </li>
           `).join("")}
@@ -1293,13 +1342,13 @@ async function viewEvidenceCard(alertId) {
 
       <!-- Sourced What-If Simulation Action Link -->
       ${card.intervention_simulation ? `
-      <div class="kpi-card" style="margin-bottom:1.5rem; border-left:4px solid #000000; background:#F9FAFB;">
+      <div class="kpi-card" style="margin-bottom:1.5rem; border-left:4px solid #000000; background:#192622;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <div>
             <div style="font-size:0.75rem; text-transform:uppercase; color:#4B5563; font-weight:700; letter-spacing:0.05em;">
               What-If Mitigation Preview
             </div>
-            <div style="font-size:0.9rem; font-weight:600; color:#000000; margin-top:2px;">
+            <div style="font-size:0.9rem; font-weight:600; color:#e9f0ed; margin-top:2px;">
               ${card.intervention_simulation.action_prompt || 'Simulate Heat Mitigation Scenario'}
             </div>
             <div style="font-size:0.76rem; color:#4B5563; margin-top:2px;">
@@ -1457,7 +1506,7 @@ async function loadEmployerSafetyView() {
       <div class="work-rest-schedule-card">
         <div class="work-rest-header">
           <div>
-            <h3 style="font-size:1.1rem; font-weight:700; color:#000000; margin:0;">Mandatory Work-Rest &amp; Hydration Cycle</h3>
+            <h3 style="font-size:1.1rem; font-weight:700; color:#e9f0ed; margin:0;">Mandatory Work-Rest &amp; Hydration Cycle</h3>
             <div style="font-size:0.84rem; color:#4B5563; margin-top:4px;">
               Hourly 60-minute rotation (${escapeHtml(authLabel)}) for WBGT &ge; 32.0&deg;C
             </div>
@@ -1501,7 +1550,7 @@ async function loadEmployerSafetyView() {
         </div>
 
         <div class="schedule-narrative-box">
-          <strong style="color:#000000;">Directive:</strong>
+          <strong style="color:#e9f0ed;">Directive:</strong>
           <span style="color:#111827; font-size:0.85rem;">${data.work_rest_recommendation}</span>
         </div>
       </div>
@@ -1510,7 +1559,7 @@ async function loadEmployerSafetyView() {
       <div class="privacy-terminal-card">
         <div class="terminal-top-header">
           <div>
-            <h3 style="font-size:1rem; font-weight:700; color:#000000; margin:0;">Privacy Boundary Verification</h3>
+            <h3 style="font-size:1rem; font-weight:700; color:#e9f0ed; margin:0;">Privacy Boundary Verification</h3>
             <p style="font-size:0.82rem; color:#4B5563; margin:3px 0 0 0;">Test role-based blocking against clinical records and sub-cohort crew filters.</p>
           </div>
           <span class="boundary-shield-pill">HTTP 403 Firewall Active</span>
@@ -1548,7 +1597,7 @@ async function loadEmployerSafetyView() {
 
         <div class="privacy-audit-console">
           <div class="console-titlebar">
-            <span style="font-size:0.74rem; color:#000000; font-weight:700;">VERIFICATION OUTPUT</span>
+            <span style="font-size:0.74rem; color:#e9f0ed; font-weight:700;">VERIFICATION OUTPUT</span>
             <span id="privacyProbeTimestamp" style="font-size:0.72rem; color:#4B5563; font-family:var(--font-mono, monospace);">READY</span>
           </div>
           <div id="privacyProbeResult" class="console-body">
@@ -1602,7 +1651,7 @@ async function testClinicalAccessRejection() {
         <div class="receipt-header-row">
           <div style="display:flex; align-items:center; gap:8px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span style="color:#000000; font-weight:800; letter-spacing:0.04em;">STATUTORY PRIVACY FIREWALL ENFORCED</span>
+            <span style="color:#e9f0ed; font-weight:800; letter-spacing:0.04em;">STATUTORY PRIVACY FIREWALL ENFORCED</span>
           </div>
           <span class="receipt-status-pill">HTTP 403 FORBIDDEN</span>
         </div>
@@ -1614,15 +1663,15 @@ async function testClinicalAccessRejection() {
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Firewall Rule &amp; Policy</div>
-            <div class="receipt-kv-val">UAE Federal Decree-Law No. 2 of 2019</div>
+            <div class="receipt-kv-val">${escapeHtml(getActiveRegionProfile()?.regulatory?.privacy_statute || "Privacy safeguards configured for the selected region")}</div>
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Rejection Latency</div>
-            <div class="receipt-kv-val" style="color:#000000;">${lat} ms (Line-rate Token Gating)</div>
+            <div class="receipt-kv-val" style="color:#e9f0ed;">${lat} ms (Line-rate Token Gating)</div>
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Data Leakage Prevention</div>
-            <div class="receipt-kv-val" style="color:#000000;">0.00% (Zero Records Disclosed)</div>
+            <div class="receipt-kv-val" style="color:#e9f0ed;">0.00% (Zero Records Disclosed)</div>
           </div>
         </div>
 
@@ -1677,7 +1726,7 @@ async function testSubsiteParamRejection() {
         <div class="receipt-header-row">
           <div style="display:flex; align-items:center; gap:8px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span style="color:#000000; font-weight:800; letter-spacing:0.04em;">K-ANONYMITY DEFEAT FILTER ENFORCED</span>
+            <span style="color:#e9f0ed; font-weight:800; letter-spacing:0.04em;">K-ANONYMITY DEFEAT FILTER ENFORCED</span>
           </div>
           <span class="receipt-status-pill">HTTP 403 FORBIDDEN</span>
         </div>
@@ -1689,15 +1738,15 @@ async function testSubsiteParamRejection() {
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Firewall Rule &amp; Policy</div>
-            <div class="receipt-kv-val">MOHRE Resolution 44/2022 (k &ge; 50 Aggregation Floor)</div>
+            <div class="receipt-kv-val">${escapeHtml(getActiveRegionProfile()?.regulatory?.primary_statute || "Selected-region occupational safety baseline")} (minimum cohort aggregation applies)</div>
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Rejection Latency</div>
-            <div class="receipt-kv-val" style="color:#000000;">${lat} ms (Line-rate Parameter Filtering)</div>
+            <div class="receipt-kv-val" style="color:#e9f0ed;">${lat} ms (Line-rate Parameter Filtering)</div>
           </div>
           <div class="receipt-kv">
             <div class="receipt-kv-label">Worker Re-Identification Risk</div>
-            <div class="receipt-kv-val" style="color:#000000;">0.00% (Sub-Cohort Breakdown Blocked)</div>
+            <div class="receipt-kv-val" style="color:#e9f0ed;">0.00% (Sub-Cohort Breakdown Blocked)</div>
           </div>
         </div>
 
@@ -1780,7 +1829,7 @@ function setupDemoToggles() {
         const enabled = e.target.checked;
         const resultBox = document.getElementById("demoToggleResult");
         resultBox.style.display = "block";
-        resultBox.innerHTML = `<span style="color:#000000;">Applying telemetry stream gate on '${t.feed}'...</span>`;
+        resultBox.innerHTML = `<span style="color:#e9f0ed;">Applying telemetry stream gate on '${t.feed}'...</span>`;
 
         try {
           const res = await apiFetch(`/api/v1/demo/toggle-feed`, {
@@ -1791,7 +1840,7 @@ function setupDemoToggles() {
           resultBox.innerHTML = `
             <div style="border-left:3px solid ${enabled ? '#047857' : '#B45309'}; padding-left:0.75rem;">
               <strong style="color:${enabled ? '#047857' : '#B45309'};">${res.message}</strong>
-              <div style="font-size:0.85rem; color:#000000; margin-top:0.35rem;">${res.alert_impact}</div>
+              <div style="font-size:0.85rem; color:#e9f0ed; margin-top:0.35rem;">${res.alert_impact}</div>
               <div style="margin-top:0.35rem; font-size:0.8rem; color:#4B5563;">
                 Composite DQ: ${(res.before_composite_dq * 100).toFixed(0)}% &rarr; <b>${(res.after_composite_dq * 100).toFixed(0)}%</b> |
                 90% Conformal Interval: [${res.before_conformal_interval[0]}, ${res.before_conformal_interval[1]}] &rarr; 
@@ -1962,27 +2011,27 @@ async function recalculateImpact() {
           <td><strong style="color:#4B5563;">Conservative Lower Bound</strong><br><span style="font-size:0.7rem;color:#4B5563;">1.8% rate, 40% prev</span></td>
           <td>${scen.low_conservative.total_baseline_cases.toLocaleString()}</td>
           <td>${scen.low_conservative.cases_prevented.toLocaleString()}</td>
-          <td><strong style="color:#000000;">${scen.low_conservative.lost_workdays_averted.toLocaleString()} d</strong></td>
+          <td><strong style="color:#e9f0ed;">${scen.low_conservative.lost_workdays_averted.toLocaleString()} d</strong></td>
           <td>${formatCurrency(scen.low_conservative.gross_economic_benefit ?? scen.low_conservative.gross_economic_benefit_aed)}</td>
           <td style="color:#CC0000;">${formatCurrency(scen.low_conservative.false_alarm_response_cost ?? scen.low_conservative.false_alarm_response_cost_aed)}</td>
           <td><strong style="color:#047857;">${formatCurrency(scen.low_conservative.net_economic_benefit ?? scen.low_conservative.net_economic_benefit_aed)}</strong></td>
           <td><span class="badge badge-gray">${scen.low_conservative.benefit_cost_ratio.toFixed(1)}x</span></td>
         </tr>
-        <tr style="background:#F3F4F6; border-left:3px solid #000000;">
-          <td><strong style="color:#000000;">Central Expected (Baseline)</strong><br><span style="font-size:0.7rem;color:#4B5563;">2.5% rate, 65% prev (+3.4d lead)</span></td>
+        <tr style="background:#192622; border-left:3px solid #000000;">
+          <td><strong style="color:#e9f0ed;">Central Expected (Baseline)</strong><br><span style="font-size:0.7rem;color:#4B5563;">2.5% rate, 65% prev (+3.4d lead)</span></td>
           <td>${central.total_baseline_cases.toLocaleString()}</td>
           <td>${central.cases_prevented.toLocaleString()}</td>
-          <td><strong style="color:#000000;">${central.lost_workdays_averted.toLocaleString()} d</strong></td>
+          <td><strong style="color:#e9f0ed;">${central.lost_workdays_averted.toLocaleString()} d</strong></td>
           <td>${formatCurrency(central.gross_economic_benefit ?? central.gross_economic_benefit_aed)}</td>
           <td style="color:#CC0000;">${formatCurrency(central.false_alarm_response_cost ?? central.false_alarm_response_cost_aed)}</td>
           <td><strong style="color:#047857; font-size:1.05rem;">${formatCurrency(central.net_economic_benefit ?? central.net_economic_benefit_aed)}</strong></td>
           <td><span class="badge badge-normal">${central.benefit_cost_ratio.toFixed(1)}x</span></td>
         </tr>
         <tr>
-          <td><strong style="color:#000000;">Optimistic Upper Bound</strong><br><span style="font-size:0.7rem;color:#4B5563;">3.2% rate, 82% prev</span></td>
+          <td><strong style="color:#e9f0ed;">Optimistic Upper Bound</strong><br><span style="font-size:0.7rem;color:#4B5563;">3.2% rate, 82% prev</span></td>
           <td>${scen.high_optimistic.total_baseline_cases.toLocaleString()}</td>
           <td>${scen.high_optimistic.cases_prevented.toLocaleString()}</td>
-          <td><strong style="color:#000000;">${scen.high_optimistic.lost_workdays_averted.toLocaleString()} d</strong></td>
+          <td><strong style="color:#e9f0ed;">${scen.high_optimistic.lost_workdays_averted.toLocaleString()} d</strong></td>
           <td>${formatCurrency(scen.high_optimistic.gross_economic_benefit ?? scen.high_optimistic.gross_economic_benefit_aed)}</td>
           <td style="color:#CC0000;">${formatCurrency(scen.high_optimistic.false_alarm_response_cost ?? scen.high_optimistic.false_alarm_response_cost_aed)}</td>
           <td><strong style="color:#047857;">${formatCurrency(scen.high_optimistic.net_economic_benefit ?? scen.high_optimistic.net_economic_benefit_aed)}</strong></td>
@@ -2005,7 +2054,7 @@ async function recalculateImpact() {
       s.grid.forEach((row, rowIdx) => {
         const lt = s.lead_time_steps[rowIdx];
         const isOperatingRow = Math.abs(lt - 3.4) < 0.05;
-        bodyHtml += `<tr ${isOperatingRow ? "style='background:#F3F4F6;'" : ""}>`;
+        bodyHtml += `<tr ${isOperatingRow ? "style='background:#192622;'" : ""}>`;
         bodyHtml += `<td style='text-align:left;font-weight:700;'>${lt.toFixed(1)} days ${isOperatingRow ? "" : ""}</td>`;
 
         row.forEach(cell => {
@@ -2034,6 +2083,12 @@ async function recalculateImpact() {
 
   } catch (err) {
     console.error("Impact calculation failed:", err);
+    ["kpiNetBenefit", "kpiBenefitRange", "kpiWorkdays", "kpiSevereCases", "kpiFatigueCost", "kpiFatigueOverhead", "kpiBCR"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "—";
+    });
+    showModuleStatus("scenarioTableBody", "Impact estimates could not be calculated. Check the selected-region assumptions and retry.", { error: true, columns: 8 });
+    showToast("Impact estimates could not be loaded for this region.", "warning");
   }
 }
 
@@ -2090,7 +2145,7 @@ async function loadPolicyEvidence() {
         <td>
           ${isSuppressed
           ? '<span class="badge badge-gray" title="Small-cell suppression applied (<=10)">≤ 10 (Suppressed)</span>'
-          : `<strong style="color:#000000;">${d.attributable_heat_stress_cases_suppressed} cases</strong>`
+          : `<strong style="color:#e9f0ed;">${d.attributable_heat_stress_cases_suppressed} cases</strong>`
         }
         </td>
         <td><span class="badge badge-normal">DP Laplace ε=1.0</span></td>
@@ -2109,10 +2164,10 @@ async function loadPolicyEvidence() {
       card.className = "policy-card";
       card.innerHTML = `
         <div class="policy-card-header">
-          <h4 style="font-size:0.95rem; font-weight:700; color:#000000;">${r.action_title}</h4>
+          <h4 style="font-size:0.95rem; font-weight:700; color:#e9f0ed;">${r.action_title}</h4>
           <span class="badge ${badgeClass}">${r.priority_level}</span>
         </div>
-        <div style="font-size:0.75rem; color:#000000; font-weight:600;">Domain: ${r.policy_domain}</div>
+        <div style="font-size:0.75rem; color:#e9f0ed; font-weight:600;">Domain: ${r.policy_domain}</div>
         <div style="font-size:0.75rem; color:#4B5563;">Target Jurisdictions: <strong>${r.target_districts.join(", ")}</strong></div>
         <p style="font-size:0.8rem; color:#111827; margin-top:0.25rem;">${r.statutory_justification}</p>
         <div style="font-size:0.75rem; color:#047857; margin-top:0.25rem;">
@@ -2159,6 +2214,34 @@ async function exportPolicyMarkdown() {
 
 // --- 8. Sentinel Hardware Integration View ---
 
+function updateTwinReadingChart(modelWbgt, sensorWbgt, delta) {
+  const chart = document.getElementById("twinAnimatedChart");
+  const modelValue = document.getElementById("twinChartModelValue");
+  const sensorValue = document.getElementById("twinChartSensorValue");
+  const modelBar = document.getElementById("twinChartModelBar");
+  const sensorBar = document.getElementById("twinChartSensorBar");
+  const deltaValue = document.getElementById("twinChartDelta");
+  const deltaNote = document.getElementById("twinChartDeltaNote");
+  if (!chart || !modelValue || !sensorValue || !modelBar || !sensorBar || !deltaValue || !deltaNote) return;
+
+  const minWbgt = 24;
+  const maxWbgt = 40;
+  const heightPct = value => Math.max(2, Math.min(100, ((Number(value) - minWbgt) / (maxWbgt - minWbgt)) * 100));
+  const model = Number(modelWbgt);
+  const sensed = Number(sensorWbgt);
+  const difference = Number(delta);
+  if (![model, sensed, difference].every(Number.isFinite)) return;
+
+  modelValue.textContent = `${model.toFixed(1)}°C`;
+  sensorValue.textContent = `${sensed.toFixed(1)}°C`;
+  modelBar.style.height = `${heightPct(model)}%`;
+  sensorBar.style.height = `${heightPct(sensed)}%`;
+  deltaValue.textContent = `Δ ${difference >= 0 ? "+" : ""}${difference.toFixed(1)}°C`;
+  deltaNote.textContent = difference >= 0
+    ? `On-site reading is ${difference.toFixed(1)}°C above model`
+    : `On-site reading is ${Math.abs(difference).toFixed(1)}°C below model`;
+  chart.setAttribute("aria-label", `Regional model WBGT ${model.toFixed(1)} degrees Celsius; ${state.demoMode ? "simulated site WBGT" : "on-site sensor WBGT"} ${sensed.toFixed(1)} degrees Celsius; difference ${difference >= 0 ? "plus" : "minus"} ${Math.abs(difference).toFixed(1)} degrees Celsius.`);
+}
 async function loadSentinelView(isSilent = false) {
   const tbody = document.getElementById("sentinelNodesTableBody");
   const compContainer = document.getElementById("microclimateComparisonContent");
@@ -2193,7 +2276,7 @@ async function loadSentinelView(isSilent = false) {
       const siteLabel = (siteMeta && siteMeta.name) || primaryNode.site_id;
       const elTwinSub = document.getElementById("twinSubtitleText");
       if (elTwinSub) {
-        elTwinSub.textContent = `Live telemetry from Node ${primaryNode.node_id} (${siteLabel}). Dual-sensor fusion: DHT22 ambient probe + DS18B20 matte-black globe.`;
+        elTwinSub.textContent = state.demoMode ? `Demo telemetry from virtual Node ${primaryNode.node_id} (${siteLabel}). Sensor pair shown: DHT22 ambient probe + DS18B20 globe.` : `Live telemetry from Node ${primaryNode.node_id} (${siteLabel}). Sensor pair: DHT22 ambient probe + DS18B20 globe.`;
       }
       const elTwinTitle = document.getElementById("twinChassisTitle");
       if (elTwinTitle) {
@@ -2228,6 +2311,7 @@ async function loadSentinelView(isSilent = false) {
       if (elTwinBias) {
         elTwinBias.textContent = `${deltaSign}°C`;
         elTwinBias.style.color = delta > 0 ? "#CC0000" : "#047857";
+      updateTwinReadingChart(mWbgt, sWbgt, delta);
       }
     }
 
@@ -2276,7 +2360,7 @@ async function loadSentinelView(isSilent = false) {
 
       return `
         <tr>
-          <td><code style="color:#000000; font-weight:700;">${node.node_id}</code></td>
+          <td><code style="color:#e9f0ed; font-weight:700;">${node.node_id}</code></td>
           <td><span style="font-weight:600;">${node.site_id}</span></td>
           <td>${statusBadge}</td>
           <td style="color:#B45309; font-size:0.95rem;">${wbgtStr}</td>
@@ -2301,11 +2385,11 @@ async function loadSentinelView(isSilent = false) {
         const isHotspot = delta > 0.5;
 
         return `
-          <div style="background:#FFFFFF; border:1px solid #000000; border-radius:0; padding:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div style="background:#17211f; border:1px solid #000000; border-radius:0; padding:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
             <div>
-              <div style="font-weight:700; color:#000000; display:flex; align-items:center; gap:0.5rem;">
+              <div style="font-weight:700; color:#e9f0ed; display:flex; align-items:center; gap:0.5rem;">
                 <span>${node.site_id}</span>
-                <code style="font-size:0.75rem; color:#000000;">(${node.node_id})</code>
+                <code style="font-size:0.75rem; color:#e9f0ed;">(${node.node_id})</code>
                 ${isHotspot ? `<span class="badge badge-warning" style="font-size:0.65rem;">MICROCLIMATE HOTSPOT</span>` : `<span class="badge badge-normal" style="font-size:0.65rem;">NOMINAL</span>`}
               </div>
               <div style="font-size:0.75rem; color:#4B5563; margin-top:0.25rem;">
@@ -2320,7 +2404,7 @@ async function loadSentinelView(isSilent = false) {
               </div>
               <div style="text-align:right;">
                 <div style="font-size:0.7rem; color:#4B5563;">Open-Meteo Model</div>
-                <div style="font-size:1.1rem; font-weight:700; color:#000000;">${modelled.toFixed(1)}°C</div>
+                <div style="font-size:1.1rem; font-weight:700; color:#e9f0ed;">${modelled.toFixed(1)}°C</div>
               </div>
               <div style="text-align:right; min-width:65px;">
                 <div style="font-size:0.7rem; color:#4B5563;">Microclimate Δ</div>
@@ -2623,12 +2707,22 @@ async function loadBiasCorrectionView() {
 
   } catch (err) {
     console.error("Failed to load bias correction view:", err);
+    ["bcKpiMaeImp", "bcKpiRmseImp", "bcKpiBiasImp", "bcKpiCoverage"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "—";
+    });
+    showModuleStatus("bcRegimesTableBody", "Calibration metrics could not be loaded. Check this region profile and retry.", { error: true, columns: 5 });
+    showModuleStatus("bcSpatialTableBody", "Spatial validation data could not be loaded.", { error: true, columns: 4 });
   }
 }
 
 function renderBiasCorrectionChart(diurnalProfile) {
   const svg = document.getElementById("bcSvgChart");
-  if (!svg || !diurnalProfile || diurnalProfile.length === 0) return;
+  if (!svg) return;
+  if (!Array.isArray(diurnalProfile) || diurnalProfile.length === 0) {
+    svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="#d5e8e1" font-size="13">No calibration series is available for this site.</text>`;
+    return;
+  }
 
   const width = 800;
   const height = 200;
@@ -2716,17 +2810,17 @@ async function openSourcesModal() {
     const res = await apiFetch("/api/v1/sentinel/sources");
     let html = `
       <div style="margin-bottom:1.25rem;">
-        <h4 style="color:#000000; font-size:0.95rem; margin-bottom:0.5rem;">Academic Standards &amp; Formulations</h4>
+        <h4 style="color:#e9f0ed; font-size:0.95rem; margin-bottom:0.5rem;">Academic Standards &amp; Formulations</h4>
     `;
 
     res.citations.forEach(c => {
       html += `
-        <div style="background:#FFFFFF; border:1px solid #000000; border-radius:0; padding:0.75rem 1rem; margin-bottom:0.75rem;">
-          <div style="font-weight:700; color:#000000;">${c.title}</div>
+        <div style="background:#17211f; border:1px solid #000000; border-radius:0; padding:0.75rem 1rem; margin-bottom:0.75rem;">
+          <div style="font-weight:700; color:#e9f0ed;">${c.title}</div>
           <div style="font-size:0.75rem; color:#4B5563; margin:0.25rem 0;">
             ${c.author || c.authors || c.organization || ''} (${c.year || ''}) &bull; ${c.journal || c.standard || ''} ${c.doi ? '&bull; DOI: ' + c.doi : ''}
           </div>
-          ${c.formulas ? `<div style="font-family:monospace; font-size:0.75rem; background:#F3F4F6; padding:0.4rem 0.6rem; border-radius:0; margin-top:0.4rem; color:#065F46;">${JSON.stringify(c.formulas, null, 2)}</div>` : ''}
+          ${c.formulas ? `<div style="font-family:monospace; font-size:0.75rem; background:#192622; padding:0.4rem 0.6rem; border-radius:0; margin-top:0.4rem; color:#065F46;">${JSON.stringify(c.formulas, null, 2)}</div>` : ''}
         </div>
       `;
     });
@@ -2734,8 +2828,8 @@ async function openSourcesModal() {
     html += `
       </div>
       <div style="margin-bottom:1.25rem;">
-        <h4 style="color:#000000; font-size:0.95rem; margin-bottom:0.5rem;">Sensor Hardware &amp; Measurement Bounds</h4>
-        <div style="background:#FFFFFF; border:1px solid #000000; border-radius:0; padding:0.75rem 1rem;">
+        <h4 style="color:#e9f0ed; font-size:0.95rem; margin-bottom:0.5rem;">Sensor Hardware &amp; Measurement Bounds</h4>
+        <div style="background:#17211f; border:1px solid #000000; border-radius:0; padding:0.75rem 1rem;">
           <p><strong>DHT22 / AM2302:</strong> Air temp -40°C to 80°C (±0.5°C), RH 0-100% (±2-5%). <em>Known limitation:</em> condensation saturation drift above 99% RH.</p>
           <p><strong>Maxim DS18B20:</strong> 1-Wire thermal probe in 150mm matte-black copper globe (±0.5°C accuracy).</p>
           <p><strong>Stull (2011) Wet-Bulb Screening:</strong> Empirical psychrometric approximation equation carries ±0.5°C to ±1.0°C screening uncertainty relative to an actively aspirated natural wet-bulb.</p>
@@ -2768,15 +2862,20 @@ async function loadTimeMachineView() {
   const eventSelect = document.getElementById("tmEventSelect");
   const eventId = eventSelect ? eventSelect.value : "pnw_2021";
 
-  if (!tmReplayData || tmReplayData.metadata.event_id !== eventId) {
+  if (!tmReplayData || tmReplayData.metadata?.event_id !== eventId) {
     try {
       const resp = await apiFetch(`/api/v1/timemachine/replay?event=${eventId}`);
       tmReplayData = resp;
       setupTimeMachineSlider();
     } catch (err) {
       console.error("Failed to load time machine data:", err);
+      showModuleStatus("tmTimelineContainer", "Replay data could not be loaded for this event. Choose another event or retry.", { error: true });
       return;
     }
+  }
+  if (!Array.isArray(tmReplayData?.timeline) || tmReplayData.timeline.length === 0) {
+    showModuleStatus("tmTimelineContainer", "This replay does not contain timeline records.", { error: true });
+    return;
   }
   renderTimeMachineDay(tmCurrentIndex);
 }
@@ -2957,7 +3056,7 @@ function renderTimeMachineTimeline(selectedIndex) {
   const nPoints = focusEnd - focusStart + 1;
   const stepX = (w - 100) / (nPoints - 1);
 
-  let svg = `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:#FFFFFF;">`;
+  let svg = `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:#17211f;">`;
 
   // Draw grid baseline
   svg += `<line x1="50" y1="180" x2="${w - 50}" y2="180" stroke="#000000" stroke-width="2"/>`;
@@ -3052,7 +3151,9 @@ function renderTimeMachineTimeline(selectedIndex) {
 
 function openTimeMachineEvidenceModal() {
   if (!tmReplayData || !tmReplayData.timeline) return;
-  openEvidenceCardModal("ALERT-HEAT-SITE-JA-01");
+  const alertId = tmReplayData.alert_id || currentJaisCard?.alert_id;
+  if (alertId) openEvidenceCardModal(alertId);
+  else showToast("This replay has no linked alert evidence.", "warning");
 }
 
 
@@ -3083,18 +3184,7 @@ function onWhatifSiteChange() {
 
   if (!siteSelect || !workforceInput) return;
 
-  const siteWorkforces = {
-    "SITE-JA-01": 3200,
-    "SITE-JA-02": 1850,
-    "SITE-AQ-01": 850,
-    "SITE-AQ-02": 420,
-    "SITE-DS-01": 4500,
-    "SITE-DS-02": 950,
-    "SITE-RK-01": 650,
-    "SITE-BB-01": 1100,
-  };
-
-  const newWf = siteWorkforces[siteSelect.value] || 1000;
+  const newWf = Number(getActiveSiteProfile(siteSelect.value)?.workforce) || 1000;
   workforceInput.value = newWf;
   if (sliderWorkforce) sliderWorkforce.value = newWf;
   if (sliderWorkforceVal) sliderWorkforceVal.textContent = `${Number(newWf).toLocaleString()} workers`;
@@ -3166,8 +3256,12 @@ function generateClientWhatIfSimulation(siteId, scenario, workforce, shadeDelta,
   const meanDrop = shadeDelta > 0 ? shadeDelta : (isCombined ? 2.5 : 1.2);
   const maxDrop = meanDrop + 0.6;
   const casesMedian = Math.round((workforce / 1000) * (isCombined ? 18.2 : 11.4) * 10) / 10;
-  const grossSavings = Math.round(workforce * (isCombined ? 142.5 : 88.0));
-  const implCost = Math.round(workforce * (isCombined ? 38.0 : 22.0));
+  const economics = getActiveRegionProfile()?.economic_defaults || {};
+  const dayCost = Number(economics.cost_per_lost_workday) || 220;
+  const shadeCost = Number(economics.canopy_monthly_per_worker) || 10;
+  const hydrationCost = Number(economics.hydration_daily_per_worker) || 0.85;
+  const grossSavings = Math.round(workforce * dayCost * (isCombined ? 0.15 : 0.09));
+  const implCost = Math.round(workforce * (shadeCost + (hydrationCost * 20)) * (isCombined ? 1 : 0.6));
   const bcr = Math.round((grossSavings / Math.max(1, implCost)) * 100) / 100;
 
   return {
@@ -3191,21 +3285,21 @@ function generateClientWhatIfSimulation(siteId, scenario, workforce, shadeDelta,
     stochastic_outcomes: {
       cases_averted: { median: casesMedian, p05: Math.round(casesMedian * 0.65 * 10) / 10, p95: Math.round(casesMedian * 1.35 * 10) / 10 },
       severe_incidents_averted: { median: Math.round((casesMedian / 8) * 10) / 10, p05: 1.0, p95: Math.round((casesMedian / 4) * 10) / 10 },
-      gross_savings_aed: { median: grossSavings, p05: Math.round(grossSavings * 0.7), p95: Math.round(grossSavings * 1.4) },
+      gross_savings: { median: grossSavings, p05: Math.round(grossSavings * 0.7), p95: Math.round(grossSavings * 1.4) },
       benefit_cost_ratio: { median: bcr, p05: Math.round(bcr * 0.7 * 10) / 10, p95: Math.round(bcr * 1.4 * 10) / 10 },
-      implementation_cost_aed: { median: implCost, p05: Math.round(implCost * 0.8), p95: Math.round(implCost * 1.2) }
+      implementation_cost: { median: implCost, p05: Math.round(implCost * 0.8), p95: Math.round(implCost * 1.2) }
     },
     feasibility_and_costs: {
-      feasibility_assessment: "Standard operational feasibility under UAE MOHRE Resolution 44/2022 guidelines.",
-      cost_notes: "Cost parameters derived from operational ledger and municipal logistics pricing.",
-      cost_status: "VERIFIED_STATUTORY_EXTENSION"
+      feasibility_assessment: "Illustrative scenario only. Check local requirements before applying any work-rest schedule.",
+      cost_notes: "Demo estimate calculated from the selected region's configured sample cost assumptions; not a verified budget or outcome forecast.",
+      cost_status: "ILLUSTRATIVE_DEMO_ESTIMATE"
     },
     tornado_sensitivity: [
-      { name: "Baseline Heat-Related Illness Incidence", param_key: "baseline_rate", relative_importance_pct: 51.5, swing: 44.6, verification_status: "VERIFIED" },
-      { name: "Exposure-Response Slope (per °C WBGT)", param_key: "slope", relative_importance_pct: 32.2, swing: 28.0, verification_status: "VERIFIED" },
-      { name: "Water, Rest, Shade (WRS) Risk Ratio", param_key: "wrs_rr", relative_importance_pct: 5.6, swing: 4.9, verification_status: "VERIFIED" },
-      { name: "Workdays Lost per Incident", param_key: "workdays_lost_rate", relative_importance_pct: 3.5, swing: 3.0, verification_status: "VERIFIED" },
-      { name: "Economic Cost per Lost Workday", param_key: "cost_workday", relative_importance_pct: 3.4, swing: 3.0, verification_status: "VERIFIED" }
+      { name: "Baseline Heat-Related Illness Incidence", param_key: "baseline_rate", relative_importance_pct: 51.5, swing: 44.6, verification_status: "DEMO_ASSUMPTION" },
+      { name: "Exposure-Response Slope (per °C WBGT)", param_key: "slope", relative_importance_pct: 32.2, swing: 28.0, verification_status: "DEMO_ASSUMPTION" },
+      { name: "Water, Rest, Shade (WRS) Risk Ratio", param_key: "wrs_rr", relative_importance_pct: 5.6, swing: 4.9, verification_status: "DEMO_ASSUMPTION" },
+      { name: "Workdays Lost per Incident", param_key: "workdays_lost_rate", relative_importance_pct: 3.5, swing: 3.0, verification_status: "DEMO_ASSUMPTION" },
+      { name: "Economic Cost per Lost Workday", param_key: "cost_workday", relative_importance_pct: 3.4, swing: 3.0, verification_status: "DEMO_ASSUMPTION" }
     ]
   };
 }
@@ -3228,8 +3322,8 @@ async function runWhatIfSimulation() {
   const sliderShade = document.getElementById("sliderShade");
   const sliderBreak = document.getElementById("sliderBreak");
 
-  let siteId = (siteSelect && siteSelect.value) ? siteSelect.value.trim() : "SITE-JA-01";
-  if (!siteId || siteId === "undefined" || siteId === "null") siteId = "SITE-JA-01";
+  let siteId = (siteSelect && siteSelect.value) ? siteSelect.value.trim() : getActiveSiteId();
+  if (!siteId || siteId === "undefined" || siteId === "null") siteId = getActiveSiteId();
   if (siteSelect && (!siteSelect.value || siteSelect.value === "undefined")) siteSelect.value = siteId;
 
   state.employerId = siteId;
@@ -3238,8 +3332,8 @@ async function runWhatIfSimulation() {
   if (!scenario || scenario === "undefined" || scenario === "null") scenario = "combined_protocol";
   if (scenarioSelect && (!scenarioSelect.value || scenarioSelect.value === "undefined")) scenarioSelect.value = scenario;
 
-  let workforce = workforceInput ? parseInt(workforceInput.value, 10) : 3200;
-  if (isNaN(workforce) || workforce < 50) workforce = 3200;
+  let workforce = workforceInput ? parseInt(workforceInput.value, 10) : Number(getActiveSiteProfile(siteId)?.workforce);
+  if (isNaN(workforce) || workforce < 50) workforce = Number(getActiveSiteProfile(siteId)?.workforce) || 1000;
 
   const shadeDelta = sliderShade ? parseFloat(sliderShade.value) : 2.5;
   const breakExt = sliderBreak ? parseInt(sliderBreak.value, 10) : 0;
@@ -3528,8 +3622,8 @@ async function openWhatifAssumptionsModal() {
 
       <!-- Statutory Mandates -->
       <div style="margin-bottom:1.5rem;">
-        <h4 style="color:#000000; font-size:0.95rem; font-weight:700; margin-bottom:0.5rem;">
-          Statutory Regulatory Mandates (UAE Federal Law)
+        <h4 style="color:#e9f0ed; font-size:0.95rem; font-weight:700; margin-bottom:0.5rem;">
+          Regulatory Mandates (${escapeHtml(getActiveRegionProfile()?.country_name || "Global baseline")})
         </h4>
         <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
           <thead>
@@ -3547,8 +3641,8 @@ async function openWhatifAssumptionsModal() {
     for (const [k, v] of Object.entries(stat)) {
       html += `
         <tr style="border-bottom:1px solid #F3F4F6;">
-          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#000000;">${v.title || k}</td>
-          <td style="padding:0.5rem 0.4rem; color:#000000;">${v.daily_break_window || "12:30-15:00"}</td>
+          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#e9f0ed;">${v.title || k}</td>
+          <td style="padding:0.5rem 0.4rem; color:#e9f0ed;">${v.daily_break_window || "12:30-15:00"}</td>
           <td style="padding:0.5rem 0.4rem; color:#111827;">${v.authority}: ${v.resolution_number} (${v.effective_year})</td>
           <td style="padding:0.5rem 0.4rem;"><span class="badge badge-normal">${v.status}</span></td>
         </tr>
@@ -3582,10 +3676,10 @@ async function openWhatifAssumptionsModal() {
     for (const [k, v] of Object.entries(effects)) {
       html += `
         <tr style="border-bottom:1px solid #F3F4F6;">
-          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#000000;">${v.title || k}</td>
+          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#e9f0ed;">${v.title || k}</td>
           <td style="padding:0.5rem 0.4rem; color:#047857;">${v.value} ${v.unit || ""}</td>
           <td style="padding:0.5rem 0.4rem; color:#111827;">${v.authors} (${v.year})</td>
-          <td style="padding:0.5rem 0.4rem;"><a href="${v.url || '#'}" target="_blank" style="color:#000000; text-decoration:underline;">${v.doi || 'Link'}</a></td>
+          <td style="padding:0.5rem 0.4rem;"><a href="${v.url || '#'}" target="_blank" style="color:#e9f0ed; text-decoration:underline;">${v.doi || 'Link'}</a></td>
           <td style="padding:0.5rem 0.4rem;"><span class="badge badge-normal">${v.status}</span></td>
         </tr>
       `;
@@ -3622,7 +3716,7 @@ async function openWhatifAssumptionsModal() {
       const statusText = v.verification_status || v.status || "UNVERIFIED";
       html += `
         <tr style="border-bottom:1px solid #F3F4F6;">
-          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#000000;">${v.name || v.title || k}</td>
+          <td style="padding:0.5rem 0.4rem; font-weight:600; color:#e9f0ed;">${v.name || v.title || k}</td>
           <td style="padding:0.5rem 0.4rem; color:#B45309;">${escapeHtml(String(v.value))} ${escapeHtml(v.unit || "")}</td>
           <td style="padding:0.5rem 0.4rem; color:#111827;">${v.notes || v.source_title || ""}</td>
           <td style="padding:0.5rem 0.4rem;"><span class="badge ${isUnv ? 'badge-warning' : 'badge-normal'}">${statusText}</span></td>
@@ -3714,6 +3808,11 @@ async function loadRenalBiomarkers() {
     renderRenalTrajectoryChart(c, a, traj);
   } catch (err) {
     console.warn("Failed to load renal biomarkers:", err);
+    ["renalMeanEgfr", "renalDehydrationRate", "renalKdigoRate", "renalHydrationIndex", "renalLeadTimeVal"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "—";
+    });
+    showModuleStatus("renalTrajectorySvgContainer", "Screening data could not be loaded for this site. No clinical estimate is available.", { error: true });
   }
 }
 
@@ -3886,7 +3985,11 @@ function renderRenalTrajectoryChart(cohort, alert, trajectory) {
 
 async function runDeconvolution() {
   const distSelect = document.getElementById("deconvolveDistrictSelect");
-  const district = distSelect ? distSelect.value : "Muhaisnah";
+  const district = distSelect ? distSelect.value : (getActiveRegionProfile()?.clinic_hubs?.[0]?.district_name || "");
+  if (!district) {
+    showToast("No clinic region is configured for this profile.", "warning");
+    return;
+  }
   const tbody = document.getElementById("deconvolveCandidatesTbody");
 
   if (tbody) {
@@ -3899,8 +4002,8 @@ async function runDeconvolution() {
     if (tbody) {
       tbody.innerHTML = data.candidates.map(c => `
         <tr style="border-bottom:1px solid #F3F4F6;">
-          <td style="font-weight:700; color:#000000;">${c.site_id}</td>
-          <td style="color:#000000;">${c.site_name}</td>
+          <td style="font-weight:700; color:#e9f0ed;">${c.site_id}</td>
+          <td style="color:#e9f0ed;">${c.site_name}</td>
           <td><span class="badge ${c.posterior_probability > 0.4 ? 'badge-alert' : 'badge-watch'}">${(c.posterior_probability * 100).toFixed(1)}%</span></td>
           <td style="color:#B45309; font-weight:600;">${c.attributed_cases} cases</td>
           <td style="color:#111827;">${c.mean_exposure_wbgt}°C</td>
@@ -4063,9 +4166,9 @@ async function optimizeDispatch() {
     if (tbody) {
       tbody.innerHTML = data.allocations.map(a => `
         <tr style="border-bottom:1px solid #F3F4F6;">
-          <td style="font-weight:700; color:#000000;">${escapeHtml(a.depot_name)}</td>
+          <td style="font-weight:700; color:#e9f0ed;">${escapeHtml(a.depot_name)}</td>
           <td style="color:#4B5563;">${a.distance_km} km</td>
-          <td style="color:#000000; font-weight:600;">${a.cooling_buses} buses</td>
+          <td style="color:#e9f0ed; font-weight:600;">${a.cooling_buses} buses</td>
           <td style="color:#047857;">${a.misting_trailers} trailers</td>
           <td style="color:#B45309;">${a.water_tons} Tons</td>
           <td style="color:#111827;">~${a.transit_mins} mins</td>
@@ -4426,48 +4529,51 @@ window.playCurrentVoiceNote = playCurrentVoiceNote;
 async function simulateWhatsAppAction(actionType) {
   const notice = document.getElementById("whatsappActionAckNotice");
   const chatBody = document.querySelector(".whatsapp-chat-body");
-
-  const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  let actionLabel = "15m Shaded Rest Mandate (MOHRE Res 44)";
+  const activeRegion = state.regionsMap?.[state.region];
+  const activeSite = activeRegion?.sites?.find(site => site.id === state.employerId) || activeRegion?.sites?.[0];
+  const timezone = activeRegion?.timezone || "UTC";
+  const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: timezone });
+  let actionLabel = "Shaded rest break acknowledged";
   let internalAction = "shade_break";
 
   if (actionType === "hydration") {
-    actionLabel = "Chilled Electrolyte Dispatch (3 Metric Tons)";
+    actionLabel = "Hydration support acknowledged";
     internalAction = "hydrate_ors";
   } else if (actionType === "dcas_ambulance") {
-    actionLabel = "DCAS Emergency Paramedic Standby Dispatched";
+    actionLabel = `${activeRegion?.emergency_service_name || "Regional emergency service"} notification initiated`;
     internalAction = "dcas_ambulance";
   }
 
   if (notice) {
     notice.style.display = "block";
-    notice.innerHTML = `<em>Transmitting foreman confirmation to Silver Lakehouse...</em>`;
+    notice.textContent = `Sending ${actionLabel.toLowerCase()} for ${activeSite?.name || "the selected site"}…`;
   }
 
   try {
-    const alertId = (currentJaisCard && currentJaisCard.alert_id) ? currentJaisCard.alert_id : "ALT-SITE-JA-01-001";
+    if (!activeSite?.id) throw new Error("No configured site is available for this region.");
 
-    // 1. Send action confirm to Phase 28 Lakehouse endpoint
     const confirmRes = await apiFetch("/api/v1/intercom/action-confirm", {
       method: "POST",
       body: JSON.stringify({
         action_type: internalAction,
-        site_id: "SITE-JA-01",
-        foreman_name: "Tariq Mansoor (Site Foreman)",
-        affected_workers: 22,
-        notes: `WhatsApp Frontline Verified: ${actionLabel}`,
+        site_id: activeSite.id,
+        foreman_name: "Demo site supervisor",
+        affected_workers: activeSite.workforce || 1,
+        notes: `Frontline confirmation for ${activeSite.name}: ${actionLabel}`,
       }),
     });
 
-    // 2. Also log alert acknowledge
-    await apiFetch(`/api/v1/alerts/${alertId}/acknowledge`, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "Acted",
-        action_note: `WhatsApp Frontline Verified: ${actionLabel}`,
-        responder: "Site Safety Foreman (Mobile Dispatch)",
-      }),
-    });
+    const alertId = currentJaisCard?.alert_id;
+    if (alertId) {
+      await apiFetch(`/api/v1/alerts/${encodeURIComponent(alertId)}/acknowledge`, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "Acted",
+          action_note: `Frontline confirmation: ${actionLabel}`,
+          responder: "Site Safety Supervisor",
+        }),
+      });
+    }
 
     // 3. Render outgoing reply bubble inside WhatsApp frame
     if (chatBody) {
@@ -4475,7 +4581,7 @@ async function simulateWhatsAppAction(actionType) {
       replyDiv.className = "whatsapp-bubble-outgoing";
       replyDiv.innerHTML = `
         <div style="font-weight:700; color:#047857; margin-bottom:0.2rem;">FOREMAN CONFIRMED</div>
-        <div>${confirmRes.action_label || actionLabel}</div>
+        <div>${escapeHtml(confirmRes.action_label || actionLabel)}</div>
         <div style="font-size:0.72rem; color:#4B5563; text-align:right; margin-top:0.3rem;">
           ${nowTime}
         </div>
@@ -4484,11 +4590,11 @@ async function simulateWhatsAppAction(actionType) {
     }
 
     if (notice) {
-      notice.innerHTML = `<strong>${nowTime} GST:</strong> Foreman Confirmed <em>${actionLabel}</em>. Thermal Debt attenuated: <strong>-18.5 kJ/m²</strong>. Synced to Silver Lakehouse!`;
+      notice.textContent = `${nowTime} (${timezone}): ${confirmRes.action_label || actionLabel} recorded for ${activeSite.name}.`;
     }
   } catch (err) {
     if (notice) {
-      notice.innerHTML = `<strong>${nowTime} GST:</strong> Foreman Confirmed <em>${actionLabel}</em> (Audit Entry Recorded).`;
+      notice.textContent = `${nowTime} (${timezone}): action was not recorded. ${err.message || "Please try again."}`;
     }
   }
 }
@@ -4531,19 +4637,27 @@ async function loadCopilotView() {
       dossierPreview.style.display = "block";
       dossierPreview.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-          <strong style="color:#000000;">${escapeHtml(d.site_name || d.site_id)}</strong>
+          <strong style="color:#e9f0ed;">${escapeHtml(d.site_name || d.site_id)}</strong>
           <span class="badge ${String(d.alert_tier).toLowerCase() === 'alert' ? 'badge-alert' : 'badge-warning'}" style="font-size:0.68rem;">${escapeHtml(String(d.alert_tier || 'WARNING').toUpperCase())} &middot; ${d.calibrated_probability_pct || '--'}%</span>
         </div>
         <div style="display:flex; gap:1rem; flex-wrap:wrap; font-size:0.78rem; color:#4B5563; margin-bottom:0.45rem;">
-          <span>WBGT: <strong style="color:#000000;">${traj.current_wbgt_c ?? '--'}&deg;C</strong></span>
+          <span>WBGT: <strong style="color:#e9f0ed;">${traj.current_wbgt_c ?? '--'}&deg;C</strong></span>
           <span>3-Day Peak: <strong style="color:#CC0000;">${traj.forecast_3d_wbgt_max_c ?? '--'}&deg;C</strong></span>
-          <span>Delta: <strong style="color:#000000;">${escapeHtml(String(traj.microclimate_delta_c || '--'))}</strong></span>
+          <span>Delta: <strong style="color:#e9f0ed;">${escapeHtml(String(traj.microclimate_delta_c || '--'))}</strong></span>
         </div>
         ${step1 ? `<div style="font-size:0.78rem; color:#111827; border-top:1px solid #E5E7EB; padding-top:0.35rem;"><strong>Next Action:</strong> ${escapeHtml(step1.action_title)} (${escapeHtml(step1.timeline_window)})</div>` : ''}
       `;
+    } else if (dossierPreview) {
+      dossierPreview.style.display = "block";
+      showModuleStatus(dossierPreview, "The site summary could not be loaded for this profile. Retry from the selected site.", { error: true });
     }
   } catch (err) {
     console.warn("Failed to load copilot view:", err);
+    showModuleStatus(codexList, "The guidance library could not be loaded. Check the selected region and retry.", { error: true });
+    if (dossierPreview) {
+      dossierPreview.style.display = "block";
+      showModuleStatus(dossierPreview, "The site summary could not be loaded.", { error: true });
+    }
   }
 }
 
@@ -4559,13 +4673,13 @@ function renderCodexArticles(articles) {
   codexList.innerHTML = "";
   articles.forEach(art => {
     const item = document.createElement("div");
-    item.style.cssText = "padding:0.6rem; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:0; font-size:0.78rem;";
+    item.style.cssText = "padding:0.6rem; background:#192622; border:1px solid #F3F4F6; border-radius:0; font-size:0.78rem;";
     item.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-        <span style="font-weight:700; color:#000000;">${escapeHtml(art.instrument)} ${escapeHtml(art.article_number)}</span>
-        <span class="badge" style="background:#F3F4F6; color:#4B5563; font-size:0.65rem;">${escapeHtml(art.authority.split('(')[0].trim())}</span>
+        <span style="font-weight:700; color:#e9f0ed;">${escapeHtml(art.instrument)} ${escapeHtml(art.article_number)}</span>
+        <span class="badge" style="background:#192622; color:#4B5563; font-size:0.65rem;">${escapeHtml(art.authority.split('(')[0].trim())}</span>
       </div>
-      <div style="font-weight:600; color:#000000; margin-bottom:0.25rem;">${escapeHtml(art.title)}</div>
+      <div style="font-weight:600; color:#e9f0ed; margin-bottom:0.25rem;">${escapeHtml(art.title)}</div>
       <div style="color:#4B5563; line-height:1.4; margin-bottom:0.35rem;">${escapeHtml(art.legal_text)}</div>
       ${art.penalties ? `<div style="color:#B45309; font-size:0.72rem;"><strong>Penalties:</strong> ${escapeHtml(art.penalties)}</div>` : ''}
     `;
@@ -4599,21 +4713,21 @@ async function handleCopilotSubmit(event) {
   const query = input.value.trim();
   if (!query) return;
 
-  const siteId = siteSelect ? siteSelect.value : "SITE-JA-01";
+  const siteId = siteSelect ? siteSelect.value : getActiveSiteId();
   input.value = "";
   await executeCopilotQuery(query, siteId, "copilotChatStream");
 }
 
 function sendSuggestedQuery(query) {
   const siteSelect = document.getElementById("copilotSiteSelect");
-  const siteId = siteSelect ? siteSelect.value : "SITE-JA-01";
+  const siteId = siteSelect ? siteSelect.value : getActiveSiteId();
   const input = document.getElementById("copilotInput");
   if (input) input.value = query;
   executeCopilotQuery(query, siteId, "copilotChatStream");
 }
 
 function sendDrawerQuery(query) {
-  executeCopilotQuery(query, "SITE-JA-01", "drawerChatStream");
+  executeCopilotQuery(query, getActiveSiteId(), "drawerChatStream");
 }
 
 async function handleDrawerSubmit(event) {
@@ -4623,7 +4737,7 @@ async function handleDrawerSubmit(event) {
   const query = input.value.trim();
   if (!query) return;
   input.value = "";
-  await executeCopilotQuery(query, "SITE-JA-01", "drawerChatStream");
+  await executeCopilotQuery(query, getActiveSiteId(), "drawerChatStream");
 }
 
 function formatCopilotMarkdown(text) {
@@ -4632,7 +4746,7 @@ function formatCopilotMarkdown(text) {
   // Bold **text**
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   // Bullet points
-  formatted = formatted.replace(/^[\s]*[•\-\*]\s+(.*)$/gm, "<div style='display:flex; gap:6px; margin:3px 0;'><span style='color:#000000;'>&bull;</span><span>$1</span></div>");
+  formatted = formatted.replace(/^[\s]*[•\-\*]\s+(.*)$/gm, "<div style='display:flex; gap:6px; margin:3px 0;'><span style='color:#e9f0ed;'>&bull;</span><span>$1</span></div>");
   // Line breaks
   formatted = formatted.replace(/\n/g, "<br>");
   return formatted;
@@ -4651,7 +4765,7 @@ async function executeCopilotQuery(query, siteId, streamId) {
   // Append typing indicator
   const isFirstPrompt = !window.copilotHasQueried;
   const loadingBubble = document.createElement("div");
-  loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:#F3F4F6; color:#4B5563; padding:0.6rem 0.9rem; border-radius:0; font-size:0.8rem; border-left:3px solid #000000;";
+  loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:#192622; color:#4B5563; padding:0.6rem 0.9rem; border-radius:0; font-size:0.8rem; border-left:3px solid #000000;";
   loadingBubble.innerHTML = isFirstPrompt
     ? `<span class="login-spinner" style="width:12px; height:12px; border-width:2px; display:inline-block; vertical-align:middle; margin-right:6px;"></span> <strong>Initializing Sovereign Copilot:</strong> Loading Inception 42 Jais weights &amp; warming up GPU tensors (~10–15s for first prompt)...`
     : `<span class="login-spinner" style="width:12px; height:12px; border-width:2px; display:inline-block; vertical-align:middle; margin-right:6px;"></span> Jais Sovereign Copilot reasoning across Lakehouse state &amp; Resolution 44 codex...`;
@@ -4675,7 +4789,7 @@ async function executeCopilotQuery(query, siteId, streamId) {
 
     // Append response bubble
     const botBubble = document.createElement("div");
-    botBubble.style.cssText = "align-self:flex-start; max-width:92%; background:#FFFFFF; border:1px solid #000000; border-left:3px solid #047857; border-radius:0; padding:0.85rem; font-size:0.83rem; display:flex; flex-direction:column; gap:0.5rem;";
+    botBubble.style.cssText = "align-self:flex-start; max-width:92%; background:#17211f; border:1px solid #000000; border-left:3px solid #047857; border-radius:0; padding:0.85rem; font-size:0.83rem; display:flex; flex-direction:column; gap:0.5rem;";
 
     const isRtl = /[\u0600-\u06FF]/.test(res.response_text || "");
     const formattedMain = formatCopilotMarkdown(res.response_text);
@@ -4695,12 +4809,12 @@ async function executeCopilotQuery(query, siteId, streamId) {
 
     const drawerLabel = isRtl ? "Certified English Translation" : "الرد السيادي المعتمد (Certified Arabic Decree)";
     const arabicDrawerHtml = hasDifferentArabic ? `
-      <div style="margin-top:0.4rem; border:1px solid #000000; border-radius:0; background:#F9FAFB; overflow:hidden;">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.35rem 0.65rem; background:#F3F4F6; cursor:pointer;" onclick="const d = this.nextElementSibling; d.style.display = d.style.display === 'none' ? 'block' : 'none';">
-          <span style="font-size:0.72rem; color:#000000; font-weight:700;">${drawerLabel}</span>
+      <div style="margin-top:0.4rem; border:1px solid #000000; border-radius:0; background:#192622; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.35rem 0.65rem; background:#192622; cursor:pointer;" onclick="const d = this.nextElementSibling; d.style.display = d.style.display === 'none' ? 'block' : 'none';">
+          <span style="font-size:0.72rem; color:#e9f0ed; font-weight:700;">${drawerLabel}</span>
           <span style="font-size:0.65rem; color:#4B5563;">Toggle &or;</span>
         </div>
-        <div style="display:none; padding:0.6rem 0.75rem; ${isRtl ? 'direction:ltr; text-align:left;' : 'direction:rtl; text-align:right;'} font-family:system-ui, -apple-system, sans-serif; color:#000000; font-size:0.82rem; line-height:1.6; border-top:1px solid #000000;">
+        <div style="display:none; padding:0.6rem 0.75rem; ${isRtl ? 'direction:ltr; text-align:left;' : 'direction:rtl; text-align:right;'} font-family:system-ui, -apple-system, sans-serif; color:#e9f0ed; font-size:0.82rem; line-height:1.6; border-top:1px solid #000000;">
           ${formattedArabic}
         </div>
       </div>
@@ -4708,16 +4822,16 @@ async function executeCopilotQuery(query, siteId, streamId) {
 
     botBubble.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; border-bottom:1px solid #F3F4F6; padding-bottom:0.4rem;">
-        <div style="font-weight:700; color:#000000; font-size:0.75rem;">
+        <div style="font-weight:700; color:#e9f0ed; font-size:0.75rem;">
           Inception 42 Jais (${escapeHtml(res.execution_mode)})
         </div>
         <div style="display:flex; gap:0.35rem; align-items:center;">
-          <span class="badge" style="background:#047857; color:#000000; font-size:0.65rem;">0% HALLUCINATION</span>
+          <span class="badge" style="background:#047857; color:#e9f0ed; font-size:0.65rem;">0% HALLUCINATION</span>
           <span class="badge badge-watch" style="font-size:0.65rem;">${escapeHtml(res.intent.toUpperCase())}</span>
         </div>
       </div>
 
-      <div id="${msgId}_text" style="color:#000000; line-height:1.5; ${isRtl ? 'direction:rtl; text-align:right;' : ''}">
+      <div id="${msgId}_text" style="color:#e9f0ed; line-height:1.5; ${isRtl ? 'direction:rtl; text-align:right;' : ''}">
         ${formattedMain}
       </div>
 
@@ -4752,7 +4866,7 @@ async function executeCopilotQuery(query, siteId, streamId) {
   } catch (err) {
     if (loadingBubble.parentNode) loadingBubble.parentNode.removeChild(loadingBubble);
     const errBubble = document.createElement("div");
-    errBubble.style.cssText = "align-self:flex-start; color:#CC0000; background:#F3F4F6; padding:0.6rem; border-radius:0; font-size:0.8rem;";
+    errBubble.style.cssText = "align-self:flex-start; color:#CC0000; background:#192622; padding:0.6rem; border-radius:0; font-size:0.8rem;";
     errBubble.textContent = `Error contacting Copilot: ${err.message}`;
     stream.appendChild(errBubble);
   }
@@ -4889,7 +5003,7 @@ function toggleFloatingCopilotDrawer() {
 }
 
 async function openActionDossier(siteId) {
-  const targetSite = siteId || "SITE-JA-01";
+  const targetSite = siteId || getActiveSiteId();
   const targetDate = state.date || "2025-08-20";
 
   const modal = document.getElementById("actionDossierModal");
@@ -4916,7 +5030,7 @@ async function openActionDossier(siteId) {
 
 function generateDossierFromUI() {
   const siteSelect = document.getElementById("dossierSiteSelect");
-  const siteId = siteSelect ? siteSelect.value : "SITE-JA-01";
+  const siteId = siteSelect ? siteSelect.value : getActiveSiteId();
   openActionDossier(siteId);
 }
 
@@ -4931,9 +5045,9 @@ function renderDossierModal(dossier, container) {
   let checklistHtml = "";
   (dossier.operational_checklist || []).forEach(step => {
     checklistHtml += `
-      <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:0; padding:0.75rem; margin-bottom:0.6rem;">
+      <div style="background:#192622; border:1px solid #F3F4F6; border-radius:0; padding:0.75rem; margin-bottom:0.6rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
-          <strong style="color:#000000; font-size:0.85rem;">Step ${step.step_number}: ${escapeHtml(step.action_title)}</strong>
+          <strong style="color:#e9f0ed; font-size:0.85rem;">Step ${step.step_number}: ${escapeHtml(step.action_title)}</strong>
           <span class="badge badge-warning" style="font-size:0.68rem;">${escapeHtml(step.timeline_window)}</span>
         </div>
         <div style="color:#111827; font-size:0.82rem; margin-bottom:0.4rem;">${escapeHtml(step.action_detail)}</div>
@@ -4947,37 +5061,37 @@ function renderDossierModal(dossier, container) {
 
   let shapHtml = "";
   for (const [k, v] of Object.entries(diag.shap_attributions || {})) {
-    shapHtml += `<span class="badge" style="background:#F3F4F6; color:#111827; font-size:0.75rem;">${escapeHtml(k)}: ${(v * 100).toFixed(1)}%</span> `;
+    shapHtml += `<span class="badge" style="background:#192622; color:#111827; font-size:0.75rem;">${escapeHtml(k)}: ${(v * 100).toFixed(1)}%</span> `;
   }
 
   container.innerHTML = `
     <!-- Top Summary Banner -->
     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.75rem; margin-bottom:1.25rem;">
-      <div class="kpi-card" style="background:#F9FAFB; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
+      <div class="kpi-card" style="background:#192622; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
         <div style="font-size:0.72rem; color:#4B5563;">ALERT SEVERITY</div>
         <div style="font-size:1.3rem; font-weight:800; color:#CC0000;">${escapeHtml(dossier.alert_tier.toUpperCase())}</div>
         <div style="font-size:0.7rem; color:#4B5563;">Risk Prob: ${dossier.calibrated_probability_pct}%</div>
       </div>
-      <div class="kpi-card" style="background:#F9FAFB; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
+      <div class="kpi-card" style="background:#192622; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
         <div style="font-size:0.72rem; color:#4B5563;">PEAK WBGT THERMAL</div>
         <div style="font-size:1.3rem; font-weight:800; color:#B45309;">${t.current_wbgt_c}°C</div>
         <div style="font-size:0.7rem; color:#4B5563;">3-Day Peak: ${t.forecast_3d_wbgt_max_c}°C</div>
       </div>
-      <div class="kpi-card" style="background:#F9FAFB; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
+      <div class="kpi-card" style="background:#192622; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
         <div style="font-size:0.72rem; color:#4B5563;">SENTINEL ESP32 DELTA</div>
-        <div style="font-size:1.3rem; font-weight:800; color:#000000;">${t.microclimate_delta_c}</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#e9f0ed;">${t.microclimate_delta_c}</div>
         <div style="font-size:0.7rem; color:#4B5563;">Hardware Node: ${t.sentinel_node_id || 'N/A'}</div>
       </div>
-      <div class="kpi-card" style="background:#F9FAFB; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
+      <div class="kpi-card" style="background:#192622; border:1px solid #F3F4F6; padding:0.75rem; border-radius:0;">
         <div style="font-size:0.72rem; color:#4B5563;">WORKFORCE AT RISK</div>
-        <div style="font-size:1.3rem; font-weight:800; color:#000000;">${t.workforce_size.toLocaleString()}</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#e9f0ed;">${t.workforce_size.toLocaleString()}</div>
         <div style="font-size:0.7rem; color:#4B5563;">DQ Completeness: ${dossier.dq_completeness_pct}%</div>
       </div>
     </div>
 
     <!-- 1. Threat Trajectory -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
-      <h4 style="font-size:0.95rem; font-weight:700; color:#000000; margin:0 0 0.5rem 0;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
+      <h4 style="font-size:0.95rem; font-weight:700; color:#e9f0ed; margin:0 0 0.5rem 0;">
         1. Threat Trajectory &amp; Microclimate Exposure
       </h4>
       <div style="font-size:0.83rem; color:#111827; line-height:1.5;">
@@ -4988,12 +5102,12 @@ function renderDossierModal(dossier, container) {
     </div>
 
     <!-- 2. Diagnostic Attribution (SHAP & Renal) -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
       <h4 style="font-size:0.95rem; font-weight:700; color:#047857; margin:0 0 0.5rem 0;">
         2. Multi-Signal Diagnostic Attribution (SHAP) &amp; Renal Surveillance
       </h4>
       <div style="margin-bottom:0.75rem;">${shapHtml}</div>
-      <div style="font-size:0.83rem; color:#111827; line-height:1.5; background:#F9FAFB; padding:0.6rem; border-radius:0;">
+      <div style="font-size:0.83rem; color:#111827; line-height:1.5; background:#192622; padding:0.6rem; border-radius:0;">
         <strong>Sub-Clinical Renal Panel (CKD-EPI &amp; KDIGO):</strong>
         Screened cohort of ${diag.renal_surveillance.screened_cohort} workers demonstrates mean eGFR of ${diag.renal_surveillance.mean_egfr_ml_min} mL/min,
         dehydration prevalence of ${diag.renal_surveillance.dehydration_rate_pct}%, and KDIGO Stage 1 incidence of ${diag.renal_surveillance.kdigo_stage1_rate_per_1k} per 1k.
@@ -5002,11 +5116,11 @@ function renderDossierModal(dossier, container) {
     </div>
 
     <!-- 3. Statutory Trigger -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #000000;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #000000;">
       <h4 style="font-size:0.95rem; font-weight:700; color:#818cf8; margin:0 0 0.5rem 0;">
         3. Statutory Mandate &amp; Regulatory Trigger
       </h4>
-      <div style="font-size:0.83rem; color:#000000; line-height:1.5;">
+      <div style="font-size:0.83rem; color:#e9f0ed; line-height:1.5;">
         <strong>Legal Authority:</strong> ${escapeHtml(trig.authority)}<br>
         <strong>Enacted Decrees:</strong> ${escapeHtml(trig.decree)} — ${escapeHtml(trig.article_number)}: <em>${escapeHtml(trig.title)}</em><br>
         <strong>Statutory Mandate:</strong> ${escapeHtml(trig.legal_mandate)}<br>
@@ -5017,15 +5131,15 @@ function renderDossierModal(dossier, container) {
     </div>
 
     <!-- 4. Immediate 30-Minute Operational Checklist -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
-      <h4 style="font-size:0.95rem; font-weight:700; color:#000000; margin:0 0 0.75rem 0;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
+      <h4 style="font-size:0.95rem; font-weight:700; color:#e9f0ed; margin:0 0 0.75rem 0;">
         4. Immediate 30-Minute Operational Checklist
       </h4>
       ${checklistHtml}
     </div>
 
     <!-- 5. Municipal Fleet Directive -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
       <h4 style="font-size:0.95rem; font-weight:700; color:#B45309; margin:0 0 0.5rem 0;">
         5. Municipal Cooling Fleet &amp; Logistics Directive
       </h4>
@@ -5043,8 +5157,8 @@ function renderDossierModal(dossier, container) {
     </div>
 
     <!-- 6. RACI Matrix -->
-    <div style="margin-bottom:1.5rem; background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
-      <h4 style="font-size:0.95rem; font-weight:700; color:#000000; margin:0 0 0.5rem 0;">
+    <div style="margin-bottom:1.5rem; background:#17211f; padding:1rem; border-radius:0; border:1px solid #F3F4F6;">
+      <h4 style="font-size:0.95rem; font-weight:700; color:#e9f0ed; margin:0 0 0.5rem 0;">
         6. RACI Stakeholder Accountability Matrix
       </h4>
       <div style="font-size:0.8rem; color:#111827; display:flex; flex-direction:column; gap:0.35rem;">
@@ -5056,11 +5170,11 @@ function renderDossierModal(dossier, container) {
     </div>
 
     <!-- 7. Frontline WhatsApp Preview -->
-    <div style="background:#FFFFFF; padding:1rem; border-radius:0; border:1px solid #047857;">
+    <div style="background:#17211f; padding:1rem; border-radius:0; border:1px solid #047857;">
       <h4 style="font-size:0.95rem; font-weight:700; color:#047857; margin:0 0 0.5rem 0;">
         7. Frontline WhatsApp &amp; Multilingual Broadcast Preview
       </h4>
-      <pre style="background:#F9FAFB; padding:0.75rem; border-radius:0; font-size:0.75rem; line-height:1.4; color:#065F46; overflow-x:auto; margin:0;">${escapeHtml(prev.whatsapp_preview_markdown || prev.english_text)}</pre>
+      <pre style="background:#192622; padding:0.75rem; border-radius:0; font-size:0.75rem; line-height:1.4; color:#065F46; overflow-x:auto; margin:0;">${escapeHtml(prev.whatsapp_preview_markdown || prev.english_text)}</pre>
     </div>
   `;
 }
@@ -5106,20 +5220,24 @@ async function loadSafeHarborView() {
 
     if (statListEl && data.statutory_guarantees) {
       statListEl.innerHTML = data.statutory_guarantees.map(g => `
-        <div style="background:#F3F4F6; padding:1rem; border-radius:0; border-left:3px solid #000000;">
-          <div style="font-size:0.85rem; font-weight:700; color:#000000;">${escapeHtml(g.decree)}</div>
-          <div style="font-size:0.75rem; color:#000000; margin:0.25rem 0;">${escapeHtml(g.article)} (${escapeHtml(g.jurisdiction)})</div>
+        <div style="background:#192622; padding:1rem; border-radius:0; border-left:3px solid #000000;">
+          <div style="font-size:0.85rem; font-weight:700; color:#e9f0ed;">${escapeHtml(g.decree)}</div>
+          <div style="font-size:0.75rem; color:#e9f0ed; margin:0.25rem 0;">${escapeHtml(g.article)} (${escapeHtml(g.jurisdiction)})</div>
           <div style="font-size:0.78rem; color:#111827; line-height:1.5;">${escapeHtml(g.mandate)}</div>
         </div>
       `).join("");
     }
 
     const defRes = document.getElementById("shDefenseLogResult");
-    if (defRes && (defRes.style.display === "none" || !defRes.innerHTML.trim() || defRes.innerHTML.includes("Dynamically populated"))) {
-      await testDisciplinaryQuery();
+    const defPlaceholder = document.getElementById("shDefenseLogPlaceholder");
+    if (defRes && (!defRes.innerHTML.trim() || defRes.innerHTML.includes("Dynamically populated"))) {
+      defRes.style.display = "none";
+      if (defPlaceholder) defPlaceholder.style.display = "flex";
     }
   } catch (err) {
     console.warn("Failed to load safe-harbor certificate:", err);
+    if (certIdEl) certIdEl.textContent = "Unavailable";
+    if (statListEl) showModuleStatus(statListEl, "Privacy profile details could not be loaded. No legal status is being asserted.", { error: true });
   }
 }
 window.loadSafeHarborView = loadSafeHarborView;
@@ -5131,7 +5249,7 @@ async function testDisciplinaryQuery() {
 
   if (placeholder) placeholder.style.display = "none";
   resultBox.style.display = "block";
-  resultBox.innerHTML = `<div style="color:#000000; font-size:0.82rem;">Transmitting employer disciplinary query to API gateway...</div>`;
+  resultBox.innerHTML = `<div style="color:#e9f0ed; font-size:0.82rem;">Transmitting employer disciplinary query to API gateway...</div>`;
 
   try {
     const res = await apiFetch("/api/v1/privacy/test-disciplinary-query", {
@@ -5154,9 +5272,9 @@ async function testDisciplinaryQuery() {
       <div style="font-size:0.78rem; color:#B91C1C; line-height:1.5; margin-bottom:0.6rem;">
         ${escapeHtml(res.reason || "Disciplinary query blocked.")}
       </div>
-      <div style="background:#F9FAFB; padding:0.6rem; border-radius:0; font-size:0.72rem; color:#4B5563; font-family:monospace; line-height:1.6;">
-        <div><strong>Statutory Citation:</strong> ${escapeHtml(res.statutory_citation || "UAE Federal Decree-Law No. 33")}</div>
-        <div><strong>Quarantine Token:</strong> <span style="color:#000000;">${escapeHtml(res.quarantine_token || "QT-7A9B42")}</span></div>
+      <div style="background:#192622; padding:0.6rem; border-radius:0; font-size:0.72rem; color:#4B5563; font-family:monospace; line-height:1.6;">
+        <div><strong>Statutory Citation:</strong> ${escapeHtml(res.statutory_citation || getActiveRegionProfile()?.regulatory?.privacy_statute || "No local privacy citation is configured")}</div>
+        <div><strong>Quarantine Token:</strong> <span style="color:#e9f0ed;">${escapeHtml(res.quarantine_token || "QT-7A9B42")}</span></div>
         <div><strong>Audit Incident ID:</strong> <span style="color:#047857;">${escapeHtml(res.audit_log_id || "AUDIT-SHB-1049")}</span></div>
         <div><strong>Non-Repudiation Status:</strong> Quarantined &amp; Logged to Ministry Regulatory Ledger</div>
       </div>
@@ -5167,7 +5285,7 @@ async function testDisciplinaryQuery() {
         HTTP 403 FORBIDDEN: SAFE-HARBOR DEFENSE ACTIVATED
       </div>
       <div style="font-size:0.78rem; color:#B91C1C; line-height:1.5;">
-        Access Denied under UAE Federal Decree-Law No. 33 of 2021 Article 13. Individual worker telemetry, break logs, and disciplinary queries are cryptographically quarantined.
+        Individual worker telemetry and disciplinary queries are blocked by the configured privacy safeguards. ${escapeHtml(getActiveRegionProfile()?.regulatory?.privacy_statute || "No local privacy citation is configured; consult the applicable local authority.")}
       </div>
     `;
   }
@@ -5182,7 +5300,7 @@ window.testDisciplinaryQuery = testDisciplinaryQuery;
 async function loadCompoundHazardView() {
   const siteSel = document.getElementById("compoundSiteSelect");
   const dateSel = document.getElementById("compoundDateSelect");
-  const siteId = siteSel ? siteSel.value : "SITE-JA-01";
+  const siteId = siteSel ? siteSel.value : getActiveSiteId();
   const dateVal = dateSel ? dateSel.value : "2024-08-18";
 
   const elWbgt = document.getElementById("compoundValWbgt");
@@ -5232,6 +5350,9 @@ async function loadCompoundHazardView() {
     loadCompoundSeasonalSeries(siteId);
   } catch (err) {
     console.warn("Failed to load compound hazard assessment:", err);
+    [elWbgt, elPm10, elRisk, elTier, elSubWbgt, elSubPm10, elSubRisk].forEach(el => { if (el) el.textContent = "—"; });
+    showModuleStatus(dirList, "Hazard assessment could not be loaded for this site.", { error: true });
+    showModuleStatus(contraList, "No contraindication guidance is available until the assessment loads.", { error: true });
   }
 }
 window.loadCompoundHazardView = loadCompoundHazardView;
@@ -5474,10 +5595,10 @@ function renderCompoundSeasonChart(records) {
       if (!target || !tooltip) return;
 
       const isCrisis = target.is_compound_crisis || (target.compound_rr && target.compound_rr >= 3.0);
-      const tierBadge = isCrisis ? '<span style="color:#CC0000; font-weight:700;">CRITICAL COMPOUND RISK</span>' : '<span style="color:#000000;">MONITORED BASELINE</span>';
+      const tierBadge = isCrisis ? '<span style="color:#CC0000; font-weight:700;">CRITICAL COMPOUND RISK</span>' : '<span style="color:#e9f0ed;">MONITORED BASELINE</span>';
 
       tooltip.innerHTML = `
-        <div style="font-weight:700; color:#000000; margin-bottom:4px; font-family:monospace;">${target.date}</div>
+        <div style="font-weight:700; color:#e9f0ed; margin-bottom:4px; font-family:monospace;">${target.date}</div>
         <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:2px;">
           <span style="color:#f43f5e;">Peak WBGT:</span>
           <b>${Number(target.wbgt_max).toFixed(1)}°C</b>
@@ -5514,7 +5635,7 @@ window.renderCompoundSeasonChart = renderCompoundSeasonChart;
 // =========================================================================
 
 async function runPHSAssessment() {
-  const site = document.getElementById("phsSiteSelect") ? document.getElementById("phsSiteSelect").value : "SITE-JA-01";
+  const site = document.getElementById("phsSiteSelect") ? document.getElementById("phsSiteSelect").value : getActiveSiteId();
   const activity = document.getElementById("phsActivitySelect") ? document.getElementById("phsActivitySelect").value : "heavy_rigging";
   const tAir = document.getElementById("phsAmbientTempInput") ? parseFloat(document.getElementById("phsAmbientTempInput").value) : 43.5;
   const rh = document.getElementById("phsHumidityInput") ? parseFloat(document.getElementById("phsHumidityInput").value) : 65.0;
@@ -5525,7 +5646,7 @@ async function runPHSAssessment() {
   const elCounter = document.getElementById("phsCountermeasuresList");
 
   if (tbody) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#000000; font-family:var(--font-mono, monospace);">Querying Lakehouse 72h telemetry for ${site}...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#e9f0ed; font-family:var(--font-mono, monospace);">Querying Lakehouse 72h telemetry for ${site}...</td></tr>`;
   }
   if (elMech) {
     elMech.textContent = "Computing ISO 7933 rational heat balance and cumulative nocturnal debt...";
@@ -5579,7 +5700,7 @@ async function runPHSAssessment() {
           <tr>
             <td><strong>${p.date || ""}</strong></td>
             <td><span style="color:#CC0000; font-weight:700;">${peakW}°C</span></td>
-            <td><span style="color:#000000;">${nightW}°C</span></td>
+            <td><span style="color:#e9f0ed;">${nightW}°C</span></td>
             <td>${storageVal} kJ</td>
             <td><span class="badge ${recBadge}">${recPct.toFixed(0)}%</span></td>
             <td><strong>${residualVal} kJ</strong></td>
@@ -5599,7 +5720,7 @@ async function runPHSAssessment() {
 
     if (elCounter && debtData.mandatory_countermeasures && Array.isArray(debtData.mandatory_countermeasures)) {
       elCounter.innerHTML = debtData.mandatory_countermeasures.map(m => `
-        <div style="font-size:0.82rem; color:#000000; padding:0.45rem 0.75rem; background:#F3F4F6; border-left:3px solid #CC0000; border-radius:0;">
+        <div style="font-size:0.82rem; color:#e9f0ed; padding:0.45rem 0.75rem; background:#192622; border-left:3px solid #CC0000; border-radius:0;">
           ${escapeHtml(m)}
         </div>
       `).join("");
@@ -5960,7 +6081,7 @@ function playSynthesizedVoiceAudio() {
   if (!nativeScript) {
     nativeScript = (currentVoiceResponse && currentVoiceResponse.spoken_audio_script)
       ? currentVoiceResponse.spoken_audio_script
-      : "Noted Tariq Mansoor. Emergency heat distress protocol activated for Deepwater Berth 4. DCAS Ambulance notified.";
+      : `Heat response noted for ${getActiveSiteProfile()?.name || "the selected site"}. Contact the configured regional emergency service if immediate medical support is needed.`;
     phoneticScript = nativeScript;
   }
 
@@ -6295,7 +6416,7 @@ window.verifyLiveTelemetry = verifyLiveTelemetry;
 let currentCausalResult = null;
 
 async function runCausalDemix() {
-  const site = document.getElementById("causalSiteSelect") ? document.getElementById("causalSiteSelect").value : "SITE-JA-01";
+  const site = document.getElementById("causalSiteSelect") ? document.getElementById("causalSiteSelect").value : getActiveSiteId();
   const cluster = document.getElementById("causalClusterSlider") ? parseInt(document.getElementById("causalClusterSlider").value, 10) : 18;
   const fever = document.getElementById("sliderFever") ? parseFloat(document.getElementById("sliderFever").value) / 100 : 0.0;
   const vomiting = document.getElementById("sliderVomiting") ? parseFloat(document.getElementById("sliderVomiting").value) / 100 : 0.6;
@@ -6327,6 +6448,8 @@ async function runCausalDemix() {
     renderCausalResult(res);
   } catch (err) {
     console.error("Causal de-mixing query failed:", err);
+    showModuleStatus("causalBarsContainer", "This analysis could not be loaded. Review the site and sample inputs, then retry.", { error: true });
+    showModuleStatus("causalActionOrdersList", "No action plan is available until the analysis loads.", { error: true });
   }
 }
 window.runCausalDemix = runCausalDemix;
@@ -6376,7 +6499,7 @@ function renderCausalResult(res) {
       return `
         <div class="causal-bar-row">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:0.82rem; font-weight:700; color:#000000;">
+            <div style="font-size:0.82rem; font-weight:700; color:#e9f0ed;">
               ${p.cause_name}
             </div>
             <div style="font-size:0.85rem; font-weight:800; color:${color};">
@@ -6402,9 +6525,9 @@ function renderCausalResult(res) {
   const ordersList = document.getElementById("causalActionOrdersList");
   if (ordersList && res.action_orders) {
     ordersList.innerHTML = res.action_orders.map(o => `
-      <div style="padding:0.6rem 0.8rem; background:#F9FAFB; border-left:4px solid ${o.priority === 'IMMEDIATE_URGENT' ? '#CC0000' : '#eab308'}; border-radius:0; font-size:0.78rem;">
+      <div style="padding:0.6rem 0.8rem; background:#192622; border-left:4px solid ${o.priority === 'IMMEDIATE_URGENT' ? '#CC0000' : '#eab308'}; border-radius:0; font-size:0.78rem;">
         <div style="display:flex; justify-content:space-between; margin-bottom:0.2rem;">
-          <strong style="color:#000000;">${o.agency}</strong>
+          <strong style="color:#e9f0ed;">${o.agency}</strong>
           <span class="badge ${o.priority === 'IMMEDIATE_URGENT' ? 'badge-alert' : 'badge-warning'}" style="font-size:0.65rem;">${o.priority}</span>
         </div>
         <div style="color:#111827;">${o.action}</div>
@@ -6477,6 +6600,11 @@ async function initHeaderLiveNwpBadge() {
   try {
     const res = await apiFetch("/api/v1/telemetry/live-verify");
     if (res && res.telemetry) {
+      const sourceLine = res.is_live_query ? "live Open-Meteo weather model" : (res.provenance === "DEMO_SIMULATED" ? "simulated regional baseline" : "offline climate baseline");
+      const provenanceEl = document.getElementById("demoProvenanceNote");
+      if (provenanceEl) provenanceEl.textContent = `PROTOTYPE DEMO · Regional WBGT: ${sourceLine} · Site sensor and clinical indicators: simulated`;
+      const sourceNoteEl = document.getElementById("regionalWbgtSourceNote");
+      if (sourceNoteEl) sourceNoteEl.textContent = `${res.is_live_query ? "Open-Meteo live weather-model estimate" : "Offline or simulated climate estimate"}; site values can differ`;
       const wbgtEl = document.getElementById("headerBadgeWbgt");
       if (wbgtEl) wbgtEl.textContent = `${res.telemetry.live_calculated_wbgt_c.toFixed(1)}°C`;
       const tacEl = document.getElementById("tacticalWbgt");
@@ -7144,6 +7272,13 @@ function renderDynamicTrendChart(range, siteId) {
   const tLine = document.getElementById("trendThresholdLine");
   if (tLine) tLine.style.display = vis.threshold ? "block" : "none";
 
+  const trendSvg = document.getElementById("trendSvgChart");
+  if (trendSvg && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    trendSvg.classList.remove("chart-redraw");
+    void trendSvg.getBoundingClientRect().width;
+    trendSvg.classList.add("chart-redraw");
+    window.setTimeout(() => trendSvg.classList.remove("chart-redraw"), 1200);
+  }
   attachTrendChartListeners();
 }
 
@@ -7221,12 +7356,12 @@ function handleTrendChartHover(e) {
   const statusColor = item.wbgt >= 32.0 ? "#CC0000" : (item.wbgt >= 30.0 ? "#B45309" : "#000000");
   const statusLabel = item.wbgt >= 32.0 ? "SEVERE HAZARD" : (item.wbgt >= 30.0 ? "ELEVATED" : "NORMAL");
   tooltip.innerHTML = `
-    <div style="font-weight:700; color:#000000; margin-bottom:4px; font-size:11px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="font-weight:700; color:#e9f0ed; margin-bottom:4px; font-size:11px; display:flex; justify-content:space-between; align-items:center;">
       <span>${item.label}</span>
       <span style="color:${statusColor}; font-weight:800; font-size:9.5px; background:${statusColor}22; border:1px solid ${statusColor}55; padding:1px 5px; border-radius:0;">${statusLabel}</span>
     </div>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; font-size:10.5px;">
-      <div><span style="color:#4B5563;">On-Site:</span> <strong style="color:#000000;">${item.wbgt.toFixed(1)}&deg;C</strong></div>
+      <div><span style="color:#4B5563;">On-Site:</span> <strong style="color:#e9f0ed;">${item.wbgt.toFixed(1)}&deg;C</strong></div>
       <div><span style="color:#4B5563;">Model:</span> <strong style="color:#4B5563;">${item.model.toFixed(1)}&deg;C</strong></div>
       <div><span style="color:#4B5563;">Bias Delta:</span> <strong style="color:#CC0000;">${deltaSign}&deg;C</strong></div>
       <div><span style="color:#4B5563;">Heat Protocol:</span> <strong style="color:${item.wbgt >= 32 ? '#CC0000' : '#047857'};">${item.wbgt >= 32 ? 'ACTIVE' : 'NOMINAL'}</strong></div>
@@ -7402,7 +7537,7 @@ const REGION_SITE_MAP = {
   us_southwest: { flag: "US", title: "US Southwest", subtitle: "Maricopa / Phoenix (OSHA)", sites: ["SITE-US-01", "SITE-US-02", "SITE-US-03", "SITE-US-04"] },
   eu_mediterranean: { flag: "EU", title: "EU Mediterranean", subtitle: "Seville / Andalusia (RD 4/2023)", sites: ["SITE-EU-01", "SITE-EU-02", "SITE-EU-03", "SITE-EU-04"] },
   in_south: { flag: "IN", title: "India South", subtitle: "Chennai / Tamil Nadu (NDMA)", sites: ["SITE-TN-01", "SITE-TN-02", "SITE-TN-03", "SITE-TN-04"] },
-  ae_dubai: { flag: "AE", title: "UAE Operations", subtitle: "Dubai & Northern Emirates (MOHRE)", sites: ["SITE-JA-01", "SITE-AQ-01", "SITE-DS-01", "SITE-RK-01"] },
+  ae_dubai: { flag: "AE", title: "Configured region", subtitle: "Jurisdiction settings", sites: [] },
 };
 
 let currentOperationalRegion = "global_ilo";
@@ -7411,6 +7546,13 @@ function populateRegionModalAndDropdowns(activeRegionKey) {
   const modalBox = document.getElementById("regionModalCardsContainer");
   const topSelect = document.getElementById("regionSelect");
   const entries = Object.values(state.regionsMap || {});
+  if (!entries.length) {
+    countrySelect.innerHTML = `<option value="INTL">Global (ILO / ISO baseline)</option>`;
+    countrySelect.value = "INTL";
+    const stateSelect = document.getElementById("locationStateSelect");
+    if (stateSelect) stateSelect.innerHTML = `<option value="global_ilo">Global reference region</option>`;
+    return;
+  }
 
   if (topSelect && entries.length > 0) {
     topSelect.innerHTML = entries.map(r =>
@@ -7424,15 +7566,15 @@ function populateRegionModalAndDropdowns(activeRegionKey) {
       const isAct = r.region_id === activeRegionKey;
       const borderCol = isAct ? "#000000" : "#000000";
       return `
-        <div class="region-card ${isAct ? "active" : ""}" onclick="selectRegion('${escapeHtml(r.region_id)}')" id="regionCard_${escapeHtml(r.region_id)}" style="background:#FFFFFF; border:1px solid ${borderCol}; border-radius:0; padding:0.85rem 1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+        <div class="region-card ${isAct ? "active" : ""}" onclick="selectRegion('${escapeHtml(r.region_id)}')" id="regionCard_${escapeHtml(r.region_id)}" style="background:#17211f; border:1px solid ${borderCol}; border-radius:0; padding:0.85rem 1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
           <div style="display:flex; align-items:center; gap:0.75rem;">
-            <div style="width:36px; height:36px; border-radius:0; background:${isAct ? "#000000" : "#1e293b"}; border:1px solid ${borderCol}; display:grid; place-items:center; color:#000000; font-weight:800; font-size:0.82rem;">${escapeHtml(r.country_code || "INTL")}</div>
+            <div style="width:36px; height:36px; border-radius:0; background:${isAct ? "#000000" : "#1e293b"}; border:1px solid ${borderCol}; display:grid; place-items:center; color:#e9f0ed; font-weight:800; font-size:0.82rem;">${escapeHtml(r.country_code || "INTL")}</div>
             <div>
-              <div style="font-weight:700; color:#000000; font-size:0.9rem;">${escapeHtml(r.region_name)}</div>
+              <div style="font-weight:700; color:#e9f0ed; font-size:0.9rem;">${escapeHtml(r.region_name)}</div>
               <div style="font-size:0.75rem; color:#4B5563;">${escapeHtml(r.regulatory?.authority_short || "")} &bull; ${escapeHtml(r.currency?.code || "USD")} (${escapeHtml(r.currency?.symbol || "$")}) &bull; EMS ${escapeHtml(r.emergency_number || "112")}</div>
             </div>
           </div>
-          <span class="badge ${isAct ? "" : "badge-normal"}" style="font-size:0.7rem; ${isAct ? "background:#000000;color:#000000;" : ""}">${(r.sites || []).length} Sites</span>
+          <span class="badge ${isAct ? "" : "badge-normal"}" style="font-size:0.7rem; ${isAct ? "background:#000000;color:#e9f0ed;" : ""}">${(r.sites || []).length} Sites</span>
         </div>
       `;
     }).join("");
@@ -7450,7 +7592,16 @@ function applyRegionUiBindings(regionKey) {
   const sites = backendReg ? (backendReg.sites || []) : (fallbackReg.sites || []).map(id => ({ id, name: id }));
 
   state.region = regionKey;
-  currentOperationalRegion = regionKey;
+  if (!locationSelectionRequired || firstRunLocationSelection) {
+    try { localStorage.setItem("thermosentinel.region", regionKey); } catch (err) { console.debug("Could not persist selected region:", err); }
+    if (backendReg) {
+      const params = new URLSearchParams(window.location.search);
+      params.set("country", backendReg.country_code || "INTL");
+      params.set("state", backendReg.state_name || "");
+      params.set("region", regionKey);
+      history.replaceState(null, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+    }
+  }  currentOperationalRegion = regionKey;
   if (backendReg && backendReg.currency) {
     state.currency = backendReg.currency;
   }
@@ -7472,8 +7623,16 @@ function applyRegionUiBindings(regionKey) {
   }
   const subHeadEl = document.getElementById("mapHeadingSub");
   if (subHeadEl && backendReg) {
-    subHeadEl.textContent = `Live exposure signals, priority sites, and ${backendReg.regulatory?.primary_statute || "occupational safety"} intervention planning across ${title}.`;
+    subHeadEl.textContent = `Simulated exposure signals, site risks, and ${backendReg.regulatory?.primary_statute || "occupational safety"} intervention planning across ${title}.`;
   }
+  const causalAgency = document.getElementById("causalLeadAgency");
+  if (causalAgency) causalAgency.textContent = backendReg?.regulatory?.authority_full || backendReg?.regulatory?.authority_short || "ILO / WHO baseline";
+  const causalStatute = document.getElementById("causalStatuteText");
+  if (causalStatute) causalStatute.textContent = backendReg?.regulatory?.primary_statute || "ILO / WHO occupational heat guidance baseline";
+  const officerHeatRule = document.getElementById("officerHeatRuleCitation");
+  if (officerHeatRule) officerHeatRule.textContent = backendReg?.regulatory?.primary_statute || "ILO / WHO occupational heat guidance baseline";
+  const officerPrivacyRule = document.getElementById("officerPrivacyRuleCitation");
+  if (officerPrivacyRule) officerPrivacyRule.textContent = backendReg?.regulatory?.privacy_statute || "No local privacy citation configured; consult applicable local law.";
   const fsTitle = document.getElementById("fullscreenMapTitle");
   if (fsTitle) fsTitle.textContent = `Tactical Situation Map · ${title} Command Hub`;
 
@@ -7530,6 +7689,24 @@ function applyRegionUiBindings(regionKey) {
       inpH.value = Math.round(ed.hourly_inspector_cost);
     }
   }
+  const workforceInput = document.getElementById("whatifWorkforceInput");
+  const workforceSlider = document.getElementById("sliderWorkforce");
+  const workforceLabel = document.getElementById("sliderWorkforceVal");
+  const activeWorkforce = Number(sites[0]?.workforce) || 1000;
+  if (workforceInput) workforceInput.value = activeWorkforce;
+  if (workforceSlider) workforceSlider.value = activeWorkforce;
+  if (workforceLabel) workforceLabel.textContent = `${activeWorkforce.toLocaleString()} workers`;
+
+  const eventSelect = document.getElementById("tmEventSelect");
+  const originalRegionEvent = eventSelect?.querySelector('option[value="dubai_2024"]');
+  if (originalRegionEvent) {
+    const isReferenceRegion = regionKey === "ae_dubai";
+    originalRegionEvent.disabled = !isReferenceRegion;
+    originalRegionEvent.textContent = isReferenceRegion ? "Dubai industrial heat event (Aug 2024)" : "Historical event unavailable for this region";
+    if (!isReferenceRegion && eventSelect.value === "dubai_2024") {
+      eventSelect.value = eventSelect.querySelector('option:not([value="dubai_2024"])')?.value || "pnw_2021";
+    }
+  }
   if (typeof onAssumptionChange === "function" && document.getElementById("inpWorkdayCost")) {
     onAssumptionChange();
   }
@@ -7579,20 +7756,20 @@ function applyRegionUiBindings(regionKey) {
             <span class="wbgt-cell">${wb}&deg;<small>+${delta}&deg;</small></span>
             <span class="clinical-cell">${reports}<small>signals</small></span>
             <span class="confidence-cell"><i><b style="width:${conf}%;"></b></i>${conf}%</span>
-            <span class="updated-cell">4 min ago &rarr;</span>
+            <span class="updated-cell">Demo data &rarr;</span>
           </button>
           <div class="site-details" id="site-details-${slug}" style="display:none;">
             <div>
               <span class="details-eyebrow">RECOMMENDED RESPONSE</span>
               <p>Activate site heat-response protocol, increase shaded hydration breaks, and enforce compliance under ${escapeHtml(statute)}.</p>
-              <small>${conf}% model confidence &middot; Jurisdiction: ${escapeHtml(title)}</small>
+              <small>Demo risk score: ${conf}% &middot; Jurisdiction: ${escapeHtml(title)}</small>
             </div>
             <button class="site-action" onclick="activateTab('employer')">Review response &rarr;</button>
           </div>
         </div>
       `;
     }).join("");
-    priTable.innerHTML = `<div class="table-head"><span>LOCATION</span><span>RISK</span><span>WBGT</span><span>CLINICAL</span><span>CONFIDENCE</span><span>UPDATED</span></div>${rowsHtml}`;
+    priTable.innerHTML = `<div class="table-head"><span>LOCATION</span><span>RISK</span><span>WBGT</span><span>CLINICAL</span><span>DEMO SCORE</span><span>UPDATED</span></div>${rowsHtml}`;
   }
 
   // Sync Policy Studio & FHIR Hub labels for active jurisdiction
@@ -7647,19 +7824,69 @@ function applyRegionUiBindings(regionKey) {
   if (empInd) empInd.textContent = `Site: ${firstSiteId}`;
 }
 
-function openRegionSelectorModal() {
+function populateStateChoices(countryCode, selectedRegionId = "") {
+  const stateSelect = document.getElementById("locationStateSelect");
+  if (!stateSelect) return;
+  const regions = Object.values(state.regionsMap || {}).filter(r => String(r.country_code || "INTL").toUpperCase() === String(countryCode || "INTL").toUpperCase());
+  stateSelect.innerHTML = regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.state_name || r.region_name)} — ${escapeHtml(r.region_name)}</option>`).join("");
+  if (selectedRegionId && regions.some(r => r.region_id === selectedRegionId)) stateSelect.value = selectedRegionId;
+  else if (regions.length) stateSelect.value = regions[0].region_id;
+}
+
+function populateLocationChoices(activeRegionKey) {
+  const countrySelect = document.getElementById("locationCountrySelect");
+  if (!countrySelect) return;
+  const entries = Object.values(state.regionsMap || {});
+  if (!entries.length) {
+    countrySelect.innerHTML = `<option value="INTL">Global (ILO / ISO baseline)</option>`;
+    countrySelect.value = "INTL";
+    const stateSelect = document.getElementById("locationStateSelect");
+    if (stateSelect) stateSelect.innerHTML = `<option value="global_ilo">Global reference region</option>`;
+    return;
+  }
+  const countries = new Map();
+  entries.forEach(r => {
+    const code = String(r.country_code || "INTL").toUpperCase();
+    if (!countries.has(code)) countries.set(code, r.country_name || r.region_name);
+  });
+  countrySelect.innerHTML = [...countries.entries()].sort((a, b) => a[0] === "INTL" ? -1 : b[0] === "INTL" ? 1 : a[1].localeCompare(b[1])).map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`).join("");
+  const active = state.regionsMap[activeRegionKey] || state.regionsMap.global_ilo;
+  countrySelect.value = String(active?.country_code || "INTL").toUpperCase();
+  populateStateChoices(countrySelect.value, activeRegionKey);
+}
+
+function openRegionSelectorModal(isFirstRun = false) {
   populateRegionModalAndDropdowns(state.region);
+  populateLocationChoices(state.region);
+  firstRunLocationSelection = Boolean(isFirstRun || firstRunLocationSelection);
   const modal = document.getElementById("regionSelectorModal");
-  if (modal) modal.classList.add("active");
+  if (modal) {
+    modal.classList.toggle("first-run-location", firstRunLocationSelection);
+    modal.classList.add("active");
+  }
 }
 window.openRegionSelectorModal = openRegionSelectorModal;
 
 function closeRegionSelectorModal() {
+  if (firstRunLocationSelection) return;
   const modal = document.getElementById("regionSelectorModal");
   if (modal) modal.classList.remove("active");
 }
 window.closeRegionSelectorModal = closeRegionSelectorModal;
 
+function onLocationCountryChange() {
+  const countrySelect = document.getElementById("locationCountrySelect");
+  populateStateChoices(countrySelect?.value || "INTL");
+}
+window.onLocationCountryChange = onLocationCountryChange;
+
+function applySelectedLocation() {
+  const stateSelect = document.getElementById("locationStateSelect");
+  let selectedRegion = stateSelect?.value || "global_ilo";
+  if (!state.regionsMap[selectedRegion]) selectedRegion = "global_ilo";
+  selectRegion(selectedRegion);
+}
+window.applySelectedLocation = applySelectedLocation;
 function selectRegion(regionKey, shouldReload = true) {
   whatifData = null;
   currentJaisCard = null;
@@ -7670,6 +7897,16 @@ function selectRegion(regionKey, shouldReload = true) {
     c.style.borderColor = isMatch ? "#000000" : "#E5E7EB";
   });
 
+  if (firstRunLocationSelection) {
+    firstRunLocationSelection = false;
+    locationSelectionRequired = false;
+    const modal = document.getElementById("regionSelectorModal");
+    if (modal) modal.classList.remove("first-run-location", "active");
+    const nextRoute = pendingInitialRoute || "map";
+    pendingInitialRoute = "";
+    activateTab(nextRoute);
+    return;
+  }
   closeRegionSelectorModal();
   if (shouldReload) {
     loadCurrentView();

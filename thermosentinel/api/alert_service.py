@@ -50,24 +50,26 @@ class AlertInboxService:
                 self.geo_region_map[s.id] = prof.region_id
 
     def _ensure_alerts_for_date(self, target_date: str, region_key: Optional[str] = None) -> List[ThermoSentinelAlert]:
-        """Loads alerts from Gold storage, computes from Silver, or falls back to Demo fixtures."""
+        """Loads persisted alerts, uses explicit demo fixtures in demo mode, or computes live alerts."""
         alerts = self.pipeline.load_alerts(start_date=target_date, end_date=target_date)
-        if not alerts:
-            dt = datetime.strptime(target_date, "%Y-%m-%d")
-            start_hist = (dt - timedelta(days=45)).strftime("%Y-%m-%d")
-            df_hist = self.pipeline.silver_store.read_observations(start_date=start_hist, end_date=target_date)
-            alerts = self.pipeline.run_date(target_date, history_df=df_hist if not df_hist.empty else None)
 
         from thermosentinel.demo import get_demo_manager, is_demo_mode
         if is_demo_mode():
             target_reg = self.registry.get(region_key) if region_key else self.region_profile
             reg_geo_ids = {d.id for d in target_reg.districts} | {s.id for s in target_reg.sites}
             has_region_alerts = any((a.geo_ids and a.geo_ids[0] in reg_geo_ids) for a in alerts)
-            if not alerts or not has_region_alerts:
-                demo_alerts = get_demo_manager().get_demo_alerts_for_region(target_reg.region_id, target_date)
-                alerts = list(alerts) + demo_alerts
-        return alerts
+            if not has_region_alerts:
+                # Demo mode should use its deterministic, clearly labelled fixtures rather than
+                # launching the full historical detector just to construct the same demo inbox.
+                return list(alerts) + get_demo_manager().get_demo_alerts_for_region(target_reg.region_id, target_date)
+            return alerts
 
+        if not alerts:
+            dt = datetime.strptime(target_date, "%Y-%m-%d")
+            start_hist = (dt - timedelta(days=45)).strftime("%Y-%m-%d")
+            df_hist = self.pipeline.silver_store.read_observations(start_date=start_hist, end_date=target_date)
+            alerts = self.pipeline.run_date(target_date, history_df=df_hist if not df_hist.empty else None)
+        return alerts
     def get_inbox(
         self,
         target_date: str = "2025-08-20",
