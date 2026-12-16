@@ -29,18 +29,11 @@ Outdoor heat extremes and concurrent particulate air pollution pose severe risks
 
 ## 2. Visual Showcase
 
-| Minimalist Gateway & Region Entry | Operational Validation Report |
-| :---: | :---: |
-| ![ThermoSentinel Gateway](docs/images/login-gateway.png) | ![Operational Validation Report](docs/images/validation-report.png) |
-| *Exaggerated Minimalism gateway (`http://localhost:8010`) with CPU-first readiness and Safe-Harbor differential privacy indicator.* | *Benchmark across 81 injected outbreaks: `92.4%` sensitivity, `+3.4 days` mean lead time ahead of peak, `100.0%` PPV, and `0.0876` isotonic Brier score.* |
+### Current application dashboard
 
-| ESP32 Microclimate WBGT Bias Correction | Zero-Hindsight Time Machine Replay |
-| :---: | :---: |
-| ![WBGT Bias Correction Report](docs/images/bias-correction-report.png) | ![Time Machine Replay](docs/images/timemachine-replay.png) |
-| *5-fold time-blocked CV on paired Sentinel telemetry: `-83.73%` MAE reduction (`0.98°C -> 0.16°C`) and `100.0%` held-out conformal coverage.* | *Strict as-of-date evaluation on real CDC NSSP outcomes (`pnw_2021`): `+5.0 days` lead time vs. ED peak (`83.3%` sensitivity / `71.4%` PPV).* |
+![Current ThermoSentinel dashboard showing the global heat-health overview, live demo controls, regional risk map, heat exposure trend, priority sites, and intervention preview](docs/images/thermosentinel-current-dashboard.png)
 
----
-
+*Latest dashboard interface in simulated demo mode. The banner identifies simulated data; displayed readings are for demonstration and are not live sensor, weather, or clinical measurements.*
 ## 3. Supported International Jurisdictions
 
 Jurisdictions are defined cleanly as YAML profiles under [`config/regions/`](config/regions/) and loaded dynamically via [`thermosentinel/regions/registry.py`](thermosentinel/regions/registry.py):
@@ -301,3 +294,4 @@ thermosentinel-platform/
 ---
 
 *ThermoSentinel — International Workforce Heat & Multi-Hazard Early Warning Platform.*
+
