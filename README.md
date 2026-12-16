@@ -46,7 +46,6 @@ The current interface is organized around four views: regional conditions, respo
 
 **Open the live demo:** [thermosentinel-demo.onrender.com](https://thermosentinel-demo.onrender.com/?country=INTL&state=&region=global_ilo#map) · On the page, select **Login For Demo Prototype** to enter.
 
-The demo displays simulated readings, not live sensor or clinical data.
 
 ---
 ## 3. Supported International Jurisdictions
