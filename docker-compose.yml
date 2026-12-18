@@ -1,0 +1,41 @@
+services:
+  munzir:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: munzir:latest
+    container_name: munzir-platform
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - MUNZIR_ENV=production
+      - PYTHONUNBUFFERED=1
+      - OPENAQ_API_KEY=${OPENAQ_API_KEY:-7d3d5a3165c2aebbc4573b32a0f7d68d599b2318d63d5143140006b5c5f350f3}
+      - SENTINEL_API_KEY=${SENTINEL_API_KEY:-munzir_sentinel_secret_2026}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/feeds')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:alpine
+    container_name: munzir-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - munzir
+
+volumes:
+  caddy_data:
+  caddy_config:
+

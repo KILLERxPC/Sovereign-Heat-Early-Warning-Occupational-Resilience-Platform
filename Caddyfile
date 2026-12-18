@@ -1,0 +1,12 @@
+{
+    email admin@munzir.ae
+}
+
+munzir-site.duckdns.org, 13.203.154.72.sslip.io {
+    header Cache-Control "no-cache, no-store, must-revalidate"
+    reverse_proxy munzir:8000
+}
+
+http://13.203.154.72 {
+    redir https://munzir-site.duckdns.org{uri} permanent
+}

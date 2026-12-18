@@ -1,0 +1,17 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.git
+.gitignore
+.env
+venv*
+bin/
+tests/
+.system_generated
+scratch/
+.review/
+*.log
+app_fqdn.txt
+
