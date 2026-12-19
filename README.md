@@ -44,7 +44,7 @@ The current interface is organized around four views: regional conditions, respo
 
 ## Live demo
 
-**Open the live demo:** [thermosentinel-demo.onrender.com](https://thermosentinel-demo.onrender.com/?country=INTL&state=&region=global_ilo#map) · On the page, select **Login For Demo Prototype** to enter.
+**Watch the 5-minute demo:** [YouTube](https://youtu.be/B5X8Bst_g1Q) · **Open the live demo:** [thermosentinel-demo.onrender.com](https://thermosentinel-demo.onrender.com/?country=INTL&state=&region=global_ilo#map) · On the page, select **Login For Demo Prototype** to enter.
 
 
 ---
